@@ -244,9 +244,51 @@ function drawWire(dt) {
   pts.forEach(function (q) { var on = q.y < head; if (on !== q.n._on) { q.n._on = on; q.n.classList.toggle("on", on); } });
 }
 
-/* ---------------- inertial scrolling (mouse and trackpad only; touch keeps native momentum) ---------------- */
-if (window.Lenis && !PF.RM && !PF.phone && (matchMedia("(any-pointer: fine)").matches || /[?&]smooth=1/.test(location.search))) {
-  PF.lenis = new Lenis({ lerp: 0.075, smoothWheel: true, wheelMultiplier: 0.35, autoRaf: false });
+/* ---------------- smooth wheel scrolling with a hard speed limit (mouse and trackpad; touch keeps native momentum) ----------------
+   The wheel sets a target; each frame the page glides towards it, but never faster than SCROLL_CAP screens per second.
+   Keys and the scrollbar still work natively. Clicks on menu links glide there on purpose (not limited). */
+var SCROLL_CAP = 1.0, WHEEL_MULT = 0.4, GLIDE_MS = 130;
+function SmoothScroll() {
+  var s = this; s.cur = s.target = s.scroll = scrollY; s.anim = null;
+  function maxScroll() { return Math.max(0, document.documentElement.scrollHeight - innerHeight); }
+  addEventListener("wheel", function (e) {
+    if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;   // pinch-zoom and sideways scrolling stay native
+    e.preventDefault();
+    var d = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight : 1);
+    if (s.anim) { s.anim = null; s.target = s.cur; }
+    s.target = clamp(s.target + d * WHEEL_MULT, 0, maxScroll());
+  }, { passive: false });
+  addEventListener("scroll", function () {          // keyboard, scrollbar, find-in-page: follow them
+    if (Math.abs(scrollY - s.cur) > 2) { s.cur = s.target = s.scroll = scrollY; s.anim = null; }
+  }, { passive: true });
+  s.raf = function (now) {
+    var dt = Math.min(64, now - (s.last || now)); s.last = now;
+    if (s.anim) {
+      var t = clamp((now - s.anim.t0) / s.anim.d, 0, 1), e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      s.cur = s.anim.from + (s.anim.to - s.anim.from) * e;
+      if (t >= 1) { s.anim = null; s.target = s.cur; }
+    } else {
+      var diff = s.target - s.cur;
+      if (Math.abs(diff) < .5) s.cur = s.target;
+      else {
+        var step = diff * (1 - Math.exp(-dt / GLIDE_MS)), cap = SCROLL_CAP * innerHeight * Math.min(dt, 34) / 1000;
+        s.cur += clamp(step, -cap, cap);
+      }
+    }
+    if (Math.abs(s.cur - scrollY) >= 1) scrollTo(0, s.cur);
+    s.scroll = s.cur;
+  };
+  s.scrollTo = function (to, o) {
+    o = o || {};
+    var y = typeof to === "number" ? to : to.getBoundingClientRect().top + scrollY;
+    y = clamp(y, 0, maxScroll());
+    if (o.immediate) { s.anim = null; s.cur = s.target = s.scroll = y; scrollTo(0, y); }
+    else s.anim = { from: s.cur, to: y, t0: performance.now(), d: (o.duration || 1.2) * 1000 };
+  };
+  s.resize = function () {};
+}
+if (!PF.RM && !PF.phone && (matchMedia("(any-pointer: fine)").matches || /[?&]smooth=1/.test(location.search))) {
+  PF.lenis = new SmoothScroll();
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a) return;
     var id = a.getAttribute("href"), el = id === "#top" ? 0 : document.querySelector(id); if (el === null) return;
