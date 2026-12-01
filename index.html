@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#030405">
+<title>Power for Afghanistan — follow the current</title>
+<meta name="description" content="How electricity crosses from Central Asia into Afghanistan, where the facts are missing, and a simple five-question card to keep it flowing.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="seq/hero/m/001.webp" media="(max-width:767px)">
+<link rel="preload" as="image" href="seq/hero/s/001.webp" media="(min-width:768px)">
+<link rel="stylesheet" href="css/site.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="wire" aria-hidden="true"></canvas>
+<div id="bar" aria-hidden="true"></div>
+<nav class="nav" aria-label="Sections">
+ <a class="brand" href="#top"><i aria-hidden="true"></i>Power for Afghanistan</a>
+ <div class="links"><a href="#map">Region</a><a href="#lines">Three lines</a><a href="#model">3D line</a><a href="#winter">Winter</a><a href="#card">The card</a><a href="#next">Next step</a></div>
+</nav>
+
+<button id="auto" class="auto" type="button" aria-pressed="false" aria-label="Scroll through the story automatically"><i aria-hidden="true"></i><span>Auto scroll</span></button>
+
+<main>
+
+<!-- 1 · HERO -->
+<section class="scene hero" id="top" style="--h:250vh" data-scene="hero">
+ <div class="stage">
+  <div class="frame"><canvas class="seq" data-seq="hero" data-from="0" data-to="95" aria-hidden="true"></canvas><span class="ai">AI-generated film</span></div>
+  <div class="copy">
+   <p class="kick rv">Research · BirliNk C5+, Narxoz University</p>
+   <h1 class="disp" id="hh">A country waiting for the&nbsp;lights</h1>
+   <p class="lead rv"><span class="lg">Afghanistan imports about 80% of its electricity, most of it across the river from its Central Asian neighbours. This is how that light travels, where it fails, and a simple tool to keep it flowing.</span><span class="sh">Afghanistan imports about 80% of its electricity, mostly from Central Asia.</span> <sup class="s">[25]</sup></p>
+   <p class="by rv">Diyor · Alim Mohammad Afzal · Zarina</p>
+   <p class="cue"><i class="node" aria-hidden="true"></i>Scroll to carry the current</p>
+  </div>
+ </div>
+</section>
+
+<!-- 2 · NIGHT MAP -->
+<section class="scene map" id="map" style="--h:460vh" data-scene="map" data-steps="4">
+ <div class="stage">
+  <div class="frame"><canvas id="mapc" aria-hidden="true"></canvas><span class="ai">Illustration: light shows the story, not measured brightness</span></div>
+  <div class="copy">
+   <i class="node" aria-hidden="true"></i>
+   <div class="steps">
+    <article class="step"><p class="kick">Night over Central Asia</p><h2 class="disp">Neighbours glow. Afghanistan stays&nbsp;dark.</h2><p class="num">8 in 10</p><p>Afghans lack reliable electricity day and night. <sup class="s">UNDP, Nov 2026 [10]</sup></p></article>
+    <article class="step"><p class="kick">Light from next door</p><h2 class="disp">Three lines carry it across the&nbsp;border</h2><p class="num" data-count>80%</p><p><span class="lg">of Afghanistan's electricity is imported, through lines from Uzbekistan, Tajikistan and Turkmenistan.</span><span class="sh">of Afghanistan's electricity is imported.</span> <sup class="s">UNDP, Jun 2026 [25]</sup></p></article>
+    <article class="step"><p class="kick">One region, one grid</p><h2 class="disp">The region keeps the lights&nbsp;on</h2><p class="num" data-count>90%+</p><p>of those imports come from Central Asia.<span class="lg"> For sellers it matters too: 78% of Uzbekistan's electricity export money came from Afghanistan in 2024.</span> <sup class="s">[25] [30]</sup></p></article>
+    <article class="step"><p class="kick">The weak point</p><h2 class="disp">Winter dims the&nbsp;lights</h2><p class="num">Apr–Sep</p><p><span class="lg">Over 90% of Tajik power exports happen in these months. When the rivers freeze, less light crosses the border.</span><span class="sh">Over 90% of Tajik exports happen in these months.</span> <sup class="s">[8]</sup></p></article>
+   </div>
+   <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  </div>
+ </div>
+</section>
+
+<!-- 3 · GAPS -->
+<section class="scene gaps" id="gaps" style="--h:230vh" data-scene="gaps">
+ <div class="stage">
+  <h2 class="disp gtext" aria-label="Every line has gaps"><span class="g1">Every line</span><span class="g2">has <em>gaps</em></span></h2>
+  <img class="gtower" src="img/tower-cut.webp" alt="" aria-hidden="true" width="1728" height="3072" decoding="async">
+  <span class="ai">AI-generated illustration</span>
+  <i class="node gapA" data-gap aria-hidden="true"></i><i class="node gapB" aria-hidden="true"></i>
+  <p class="glead rv"><span class="lg">The facts about each power line sit in scattered news reports, websites and bank papers, and some disagree. Simple questions have no single answer: when will the new line work, how much power is there in winter, is payment safe?</span><span class="sh">Facts about each line are scattered, and some disagree.</span></p>
+ </div>
+</section>
+
+<!-- 4 · THREE LINES -->
+<div id="lines">
+<section class="scene line" style="--h:240vh" data-scene="uz">
+ <div class="stage">
+  <div class="frame"><video class="lv" data-v="uz" muted loop playsinline preload="none" aria-hidden="true"></video><span class="ai">AI-generated film</span></div>
+  <span class="chip">01 · Uzbekistan · being built</span>
+  <div class="copy">
+   <i class="node" aria-hidden="true"></i>
+   <p class="kick rv">Uzbekistan → Afghanistan</p>
+   <h3 class="disp rv">Surkhan → Pul-e-Khumri</h3>
+   <p class="say rv"><span class="lg">A new 500 kV line, still being built. Its finish date moved from Q1 2027 to August 2027, and only separate news reports show the change.</span><span class="sh">New 500 kV line; finish slipped to August 2027.</span></p>
+   <div class="facts rv"><div><b>500 kV</b><span>new line, about 245 km <sup class="s">[24]</sup></span></div><div><b>6 bn kWh</b><span>a year at most, 2019 contract <sup class="s">[46]</sup></span></div><div class="f3"><b>Aug 2027</b><span>published projection, not confirmed <sup class="s">[43, 44]</sup></span></div></div>
+   <div class="lamps rv" data-st="nd,no,part,part,nd"></div>
+  </div>
+ </div>
+</section>
+<section class="scene line" style="--h:240vh" data-scene="tj">
+ <div class="stage">
+  <div class="frame"><video class="lv" data-v="tj" muted loop playsinline preload="none" aria-hidden="true"></video><span class="ai">AI-generated film</span></div>
+  <span class="chip">02 · Tajikistan · hydropower</span>
+  <div class="copy">
+   <i class="node" aria-hidden="true"></i>
+   <p class="kick rv">Tajikistan → Afghanistan</p>
+   <h3 class="disp rv">Sangtuda → Kunduz</h3>
+   <p class="say rv"><span class="lg">A summer seller. Full rivers mean power to sell; in winter Tajikistan needs power itself, and no monthly numbers are published.</span><span class="sh">Sells in summer; needs its power in winter.</span></p>
+   <div class="facts rv"><div><b>1,760.3 GWh</b><span>sold to Afghanistan in 2025, Ministry <sup class="s">[8]</sup></span></div><div><b>90%+</b><span>of exports in April–September <sup class="s">[8]</sup></span></div><div class="f3"><b>2,688 mln kWh</b><span>bought from Uzbekistan in 2025 <sup class="s">[8]</sup></span></div></div>
+   <div class="lamps rv" data-st="nd,part,part,nd,nd"></div>
+  </div>
+ </div>
+</section>
+<section class="scene line" style="--h:240vh" data-scene="tm">
+ <div class="stage">
+  <div class="frame"><video class="lv" data-v="tm" muted loop playsinline preload="none" aria-hidden="true"></video><span class="ai">AI-generated film</span></div>
+  <span class="chip">03 · Turkmenistan · little data</span>
+  <div class="copy">
+   <i class="node" aria-hidden="true"></i>
+   <p class="kick rv">Turkmenistan → Afghanistan · TAP</p>
+   <h3 class="disp rv">Mary → Herat</h3>
+   <p class="say rv"><span class="lg">Turkmenistan publishes almost no numbers. Its big new line, TAP-500, is still mostly a plan, with no finish date announced.</span><span class="sh">Almost no public numbers; TAP-500 still a plan.</span></p>
+   <div class="facts rv"><div><b>None</b><span>official export volumes published <sup class="s">paper §8.2</sup></span></div><div><b>Jan 2025</b><span>roadmap agreement for TAP-500 <sup class="s">[50]</sup></span></div><div class="f3"><b>Sep 2026</b><span>talks on a 500 kV line <sup class="s">[49, 51]</sup></span></div></div>
+   <div class="lamps rv" data-st="nd,no,part,nd,nd"></div>
+  </div>
+ </div>
+</section>
+</div>
+
+<!-- 5 · 3D MODEL -->
+<section class="scene model" id="model" style="--h:1350vh" data-scene="model" data-steps="18">
+ <div class="stage">
+  <div class="frame"><canvas id="m3d" aria-hidden="true"></canvas><div id="mlabels" aria-hidden="true"></div><div class="mfade" id="mfade" aria-hidden="true"></div><div class="mchap" id="mchap" aria-hidden="true"></div><span class="ai">3D illustration, not to scale</span></div>
+  <div class="mhead">
+   <p class="kick">Inside each line</p>
+   <h2 class="disp">Three lines, five&nbsp;questions</h2>
+   <div class="tabs" role="group" aria-label="Jump to a line"><button type="button" aria-pressed="true" data-c="0">Uzbekistan</button><button type="button" aria-pressed="false" data-c="1">Tajikistan</button><button type="button" aria-pressed="false" data-c="2">Turkmenistan</button></div>
+  </div>
+  <div class="copy">
+   <i class="node" aria-hidden="true"></i>
+   <div class="steps" id="msteps"></div>
+   <div class="dots" aria-hidden="true"><i>·</i><i>A</i><i>B</i><i>C</i><i>D</i><i>E</i></div>
+  </div>
+ </div>
+</section>
+
+<!-- 6 · WINTER -->
+<section class="scene winter" id="winter" style="--h:230vh" data-scene="winter">
+ <div class="stage">
+  <div class="frame"><img class="wimg" src="img/winter.webp" alt="Snowy mountain valley at dusk with power lines and a village with few lit windows" width="1536" height="864" loading="lazy"><canvas id="snow" aria-hidden="true"></canvas><span class="ai">AI-generated illustration</span></div>
+  <div class="copy">
+   <i class="node" aria-hidden="true"></i>
+   <p class="kick rv">The blind spot</p>
+   <h2 class="disp rv">When the rivers&nbsp;freeze</h2>
+   <p class="lead rv"><span class="lg">Tajikistan makes most of its power from water. In 2025 it also bought 2,688 mln kWh from Uzbekistan for itself. <sup class="s">[8]</sup> </span>How much is left for Afghanistan in winter?<span class="lg"> No monthly numbers are published.</span></p>
+   <div class="months rv" id="months" role="img" aria-label="Over 90% of Tajik power exports happen April to September"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+   <div class="mlab rv" aria-hidden="true"><span>J</span><span>F</span><span>M</span><span>A</span><span>M</span><span>J</span><span>J</span><span>A</span><span>S</span><span>O</span><span>N</span><span>D</span></div>
+   <p class="key rv">April–September: over 90% of Tajik exports <sup class="s">[8]</sup> · <span class="mut">October–March: under 10%</span></p>
+   <div class="two rv"><div><b>1,760.3 GWh</b><span>Ministry of Energy, exports to Afghanistan 2025 <sup class="s">[8]</sup></span></div><div><b>1,755.2 GWh</b><span>Barqi Tojik, same year <sup class="s">[9]</sup></span></div></div>
+   <p class="note rv">Two numbers for one fact. Our rule: keep both, name who said each, never average, and ask.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 7 · CARD -->
+<section class="cardsec" id="card">
+ <div class="wrap">
+  <div class="intro">
+   <div><i class="node" aria-hidden="true"></i><p class="kick rv">The tool</p><h2 class="disp rv">One card, five questions, for every&nbsp;line</h2></div>
+   <p class="rv"><span class="lg">The questions follow the electricity: power, line, contract, payment, follow-up. Power crosses a border only when all five work at once. Each answer is coloured from documents only, and every gap becomes a dated question.</span><span class="sh">Five questions follow the electricity. Answers come from documents only.</span></p>
+  </div>
+  <div class="legend rv"><span style="--c:var(--ok)"><i></i>Confirmed: a document proves it</span><span style="--c:var(--part)"><i></i>Conditional: one thing is missing</span><span style="--c:var(--nd)"><i></i>Insufficient data: not a “no”</span><span style="--c:var(--no)"><i></i>Not ready: a document shows it</span></div>
+  <div class="board" id="board" role="table" aria-label="Status of five questions for three lines"></div>
+  <p class="swipe">Swipe to see all three lines →</p>
+  <div class="cards" id="cards"></div>
+  <div class="notes">
+   <div class="rv"><b>Grey is not red</b><p>When a country publishes little, the card does not call it a failure. Missing data stays grey and becomes a polite, dated question.</p></div>
+   <div class="rv"><b>One problem, one card</b><p>Afghanistan–Pakistan border hostilities in early 2026 go on the card of the South Asian route only. The Central Asian lines keep their own cards. <sup class="s">[56, 11]</sup></p></div>
+  </div>
+ </div>
+</section>
+
+<!-- 8 · CLOCK -->
+<section class="scene clock" id="clock" style="--h:300vh" data-scene="clock">
+ <div class="stage">
+  <div class="cl">
+   <i class="node" aria-hidden="true"></i>
+   <p class="kick">The one rule</p>
+   <h2 class="disp">No reply? The question moves&nbsp;up.</h2>
+   <p class="dayl">Working day</p>
+   <div class="day" id="day">0</div>
+   <div class="qtok" id="qtok" aria-live="polite">“When will the Surkhan line be ready?” sent to the Ministry of Energy of Uzbekistan.</div>
+   <i class="node clnode2" aria-hidden="true"></i>
+  </div>
+  <ol class="ladder" id="ladder">
+   <li data-l="5"><b>L1</b><strong>Presidents</strong><em>1 page a year</em><span>The meeting of Central Asian presidents reads one short page.</span></li>
+   <li data-l="4"><b>L2</b><strong>Ministers and envoys</strong><em>day 30</em><span>Energy ministers and special envoys see every unanswered question.</span></li>
+   <li data-l="3"><b>L3</b><strong>Working group</strong><em>day 14</em><span>For example the Uzbek–Afghan group set up in 2017.</span></li>
+   <li data-l="2"><b>↻</b><strong>Reminder</strong><em>day 7</em><span>A polite reminder to the same office.</span></li>
+   <li data-l="1"><b>L4</b><strong>Office that knows</strong><em>day 0</em><span>Power companies like DABS, and the ministries.</span></li>
+  </ol>
+ </div>
+</section>
+
+<!-- 9 · FINALE -->
+<section class="scene finale" id="next" style="--h:330vh" data-scene="finale">
+ <div class="stage">
+  <div class="frame"><canvas class="seq" data-seq="hero" data-from="48" data-to="95" aria-hidden="true"></canvas><i class="node socket" aria-hidden="true"></i><span class="ai">AI-generated film</span></div>
+  <div class="copy">
+   <p class="kick rv">How to start</p>
+   <h2 class="disp rv">Start with one&nbsp;line</h2>
+   <ol class="steps3">
+    <li class="rv"><b>The Uzbek line first</b><span><span class="lg">Uzbekistan cares most: 78% of its electricity export money. <sup class="s">[30]</sup> The 2017 working group fills the first card.</span><span class="sh">Uzbekistan earns the most from this trade. <sup class="s">[30]</sup></span></span></li>
+    <li class="rv"><b>Run the list and the clock</b><span><span class="lg">Every gap becomes a dated question. The real number of days is agreed in the pilot.</span><span class="sh">Every gap becomes a dated question.</span></span></li>
+    <li class="rv"><b>Check, then grow or stop</b><span><span class="lg">One page twice a year to ministers. If it helps, add the Tajik and Turkmen lines.</span><span class="sh">Report twice a year, then add more lines.</span></span></li>
+   </ol>
+   <div class="cta rv"><a class="pri" href="https://claude.ai/artifact/23VitV7JAG94xsjgnePrYa">Open the full interactive project</a><a href="#top">Back to the top</a></div>
+  </div>
+ </div>
+</section>
+</main>
+
+<footer>
+ <p>Research paper: “Diplomatic Mechanisms for Developing Electricity Trade between Central Asia and Afghanistan” · Diyor, Alim Mohammad Afzal, Zarina · BirliNk C5+, Narxoz University.</p>
+ <p>Numbers in [brackets] are sources in the paper. Photographs are AI-generated illustrations (Figma AI); the films are AI-generated (Veo 3.1 in Weave, generated natively in 4K); the night map and the 3D line are illustrations, not measured data.</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/sections.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js" defer></script>
+<script src="js/map.js" defer></script>
+<script type="module" src="js/model.js"></script>
+</body>
+</html>

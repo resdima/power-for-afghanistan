@@ -1,0 +1,338 @@
+/* Core engine: one rAF loop, scroll scenes, frame sequences, reveals, and the live wire. */
+(function () {
+"use strict";
+var PF = window.PF = { hooks: {}, scenes: [], byName: {}, t: 0,
+  RM: matchMedia("(prefers-reduced-motion: reduce)").matches };
+var clamp = PF.clamp = function (x, a, b) { return Math.max(a, Math.min(b, x)); };
+var smooth = PF.smooth = function (x) { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+PF.on = function (name, fn) { (PF.hooks[name] = PF.hooks[name] || []).push(fn); };
+
+function measure() {
+  PF.vw = innerWidth; PF.vh = innerHeight; PF.phone = PF.vw < 768;
+  PF.dpr = Math.min(devicePixelRatio || 1, 2);
+}
+measure();
+
+/* ---------------- image loader with priorities ---------------- */
+var cache = {}, loading = {}, active = 0, MAXC = 6, seqs = [];
+var Loader = PF.Loader = {
+  get: function (url) { return cache[url]; },
+  pump: function () {
+    while (active < MAXC) {
+      var best = null;
+      for (var k = 0; k < seqs.length; k++) {
+        var s = seqs[k];
+        if (s.ptr >= s.list.length) continue;
+        // near the screen: every frame; far away: only the poster until the page is idle
+        if (!(s.dist < 2.5 || Loader.idle || s.ptr < 1)) continue;
+        if (!best || s.dist < best.dist) best = s;
+      }
+      if (!best) return;
+      var url = best.url(best.list[best.ptr++]);
+      if (cache[url] || loading[url]) continue;
+      Loader.fetch(url);
+    }
+  },
+  fetch: function (url) {
+    active++; loading[url] = 1;
+    var img = new Image(); img.decoding = "async";
+    var fin = function (ok) { active--; delete loading[url]; if (ok) cache[url] = img; Loader.pump(); };
+    img.onload = function () { (img.decode ? img.decode() : Promise.resolve()).then(function () { fin(true); }, function () { fin(true); }); };
+    img.onerror = function () { fin(false); };
+    img.src = url;
+  },
+  idle: false
+};
+// after the first screen is ready, keep filling every sequence in the background
+addEventListener("load", function () { setTimeout(function () { Loader.idle = true; Loader.pump(); }, 1500); });
+
+/* ambient glow (phone): draw the frame into an 18x32 canvas; CSS stretches it into a soft full-screen colour field */
+PF.ambient = function (ctx, im, iw, ih) {
+  var s = Math.max(18 / iw, 32 / ih), w = iw * s, h = ih * s;
+  try { ctx.drawImage(im, (18 - w) / 2, (32 - h) / 2, w, h); } catch (e) {}
+};
+
+/* ---------------- frame sequence on canvas ---------------- */
+function tier() { return PF.phone ? "m" : (PF.vw * PF.dpr > 2100 ? "d" : "s"); }
+function Seq(cv) {
+  this.cv = cv; this.ctx = cv.getContext("2d", { alpha: false });
+  this.name = cv.dataset.seq; this.from = +(cv.dataset.from || 0); this.to = +(cv.dataset.to || 95);
+  this.tier = tier(); this.drawn = -1; this.w = 0; this.h = 0; this.dist = 99;
+  var a = [], seen = {}, self = this;
+  function push(i) { if (i >= self.from && i <= self.to && !seen[i]) { seen[i] = 1; a.push(i); } }
+  push(this.from); push(this.to);
+  [8, 4, 2, 1].forEach(function (st) { for (var i = self.from; i <= self.to; i += st) push(i); });
+  this.list = a; this.ptr = 0;
+  var am = document.createElement("canvas"); am.className = "amb"; am.width = 18; am.height = 32; am.setAttribute("aria-hidden", "true");
+  cv.parentNode.insertBefore(am, cv); this.amb = am.getContext("2d");
+  seqs.push(this);
+}
+Seq.prototype.url = function (i) { return "seq/" + this.name + "/" + this.tier + "/" + ("00" + (i + 1)).slice(-3) + ".webp"; };
+Seq.prototype.nearest = function (i) {
+  for (var d = 0; d <= this.to - this.from; d++) {
+    var a = i - d, b = i + d, im;
+    if (a >= this.from && (im = cache[this.url(a)])) return [a, im];
+    if (b <= this.to && (im = cache[this.url(b)])) return [b, im];
+  }
+  return null;
+};
+Seq.prototype.draw = function (p) {
+  var cw = this.cv.clientWidth, ch = this.cv.clientHeight;
+  if (!cw || !ch) return;
+  var W = Math.round(cw * PF.dpr), H = Math.round(ch * PF.dpr);
+  var resized = false;
+  if (W !== this.w || H !== this.h) { this.cv.width = this.w = W; this.cv.height = this.h = H; resized = true; }
+  // glide towards the scroll position, so wheel steps become one smooth motion
+  var target = this.from + clamp(p, 0, 1) * (this.to - this.from), now = performance.now(), dt = Math.min(100, now - (this.lt || now));
+  this.lt = now;
+  this.cur = this.cur == null || PF.RM ? target : this.cur + (target - this.cur) * (1 - Math.exp(-dt / 110));
+  var want = Math.round(this.cur);
+  if (resized) this.clearBitmaps();
+  this.prefetch(want, target >= (this.prevT || target) ? 1 : -1); this.prevT = target;
+  // draw from ready bitmaps (decoded off the main thread); the plain image is only a first-paint fallback
+  var hit = this.nearestBitmap(want); if (!hit) return;
+  if (hit[0] === this.drawn && !resized) return;
+  var im = hit[1], iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
+  var s = Math.max(W / iw, H / ih), dw = iw * s, dh = ih * s;
+  var ox = (W - dw) * (this.cv.dataset.ax ? +this.cv.dataset.ax : 0.5), oy = (H - dh) * 0.5;
+  this.ctx.imageSmoothingEnabled = true; this.ctx.imageSmoothingQuality = "high";
+  this.ctx.drawImage(im, ox, oy, dw, dh);
+  if (PF.phone) PF.ambient(this.amb, im, iw, ih);
+  this.drawn = hit[0];
+};
+/* bitmap window: decode a few frames around the current one, at exactly the size they are drawn */
+Seq.prototype.clearBitmaps = function () {
+  if (this.bm) this.bm.forEach(function (b) { b.close && b.close(); });
+  this.bm = new Map(); this.pend = {}; this.gen = (this.gen || 0) + 1;
+};
+Seq.prototype.prefetch = function (want, dir) {
+  if (!this.bm) this.clearBitmaps();
+  if (!window.createImageBitmap) return;
+  var self = this, MAXB = PF.phone ? 16 : 22, order = [];
+  for (var d = 0; d <= 8; d++) { order.push(want + d * dir); if (d && d <= 3) order.push(want - d * dir); }
+  var busy = Object.keys(this.pend).length;
+  for (var k = 0; k < order.length && busy < 3; k++) {
+    var i = order[k]; if (i < this.from || i > this.to || this.bm.has(i) || this.pend[i]) continue;
+    var img = cache[this.url(i)]; if (!img) continue;
+    var iw = img.naturalWidth, ih = img.naturalHeight, sc = Math.min(1, Math.max(this.w / iw, this.h / ih));
+    this.pend[i] = 1; busy++;
+    (function (i, gen) {
+      fetch(self.url(i)).then(function (r) { return r.blob(); }).then(function (blob) { return createImageBitmap(blob, { resizeWidth: Math.round(iw * sc), resizeHeight: Math.round(ih * sc), resizeQuality: "high" }); }).then(function (b) {
+        delete self.pend[i];
+        if (gen !== self.gen) { b.close && b.close(); return; }
+        self.bm.set(i, b);
+        if (self.bm.size > MAXB) { // drop the frame farthest from where we are
+          var far = -1, fd = -1; self.bm.forEach(function (_, j) { var dd = Math.abs(j - Math.round(self.cur || 0)); if (dd > fd) { fd = dd; far = j; } });
+          var fb = self.bm.get(far); fb && fb.close && fb.close(); self.bm.delete(far);
+        }
+      }, function () { delete self.pend[i]; });
+    })(i, this.gen);
+  }
+};
+Seq.prototype.nearestBitmap = function (i) {
+  if (!this.bm || !this.bm.size) return null;
+  for (var d = 0; d <= this.to - this.from; d++) {
+    if (this.bm.has(i - d)) return [i - d, this.bm.get(i - d)];
+    if (this.bm.has(i + d)) return [i + d, this.bm.get(i + d)];
+  }
+  return null;
+};
+
+/* ---------------- scenes ---------------- */
+[].forEach.call(document.querySelectorAll(".scene"), function (el) {
+  var sc = { el: el, name: el.dataset.scene, p: 0, vis: false, steps: [], step: -1, seq: null, rv: [] };
+  var cv = el.querySelector("canvas.seq"); if (cv) sc.seq = new Seq(cv);
+  PF.scenes.push(sc); PF.byName[sc.name] = sc;
+});
+PF.refreshSteps = function (sc) {
+  sc.steps = [].slice.call(sc.el.querySelectorAll(".step"));
+  sc.dots = [].slice.call(sc.el.querySelectorAll(".dots i"));
+  sc.step = -1;
+};
+PF.scenes.forEach(PF.refreshSteps);
+
+/* reveals: inside a pinned scene they follow the scene progress; in normal flow they follow position */
+var flowRv = [];
+[].forEach.call(document.querySelectorAll(".rv"), function (el) {
+  var host = el.closest(".scene");
+  if (host) { var sc = PF.scenes.filter(function (s) { return s.el === host; })[0]; el._k = sc.rv.length; sc.rv.push(el); }
+  else flowRv.push(el);
+  el._v = -1;
+});
+function setV(el, v) {
+  if (Math.abs(v - el._v) < 0.004 && !(v === 1 && el._v !== 1)) return;
+  el._v = v; el.style.setProperty("--v", v.toFixed(3));
+  var d = v > 0.995; if (d !== el._d) { el._d = d; el.classList.toggle("done", d); }
+}
+PF.setV = setV;
+
+/* ---------------- the wire ---------------- */
+var wcv = document.getElementById("wire"), wx = wcv.getContext("2d"), nodes = [], wd = 1;
+var spark = document.createElement("canvas"); spark.width = spark.height = 96;
+(function () { var g = spark.getContext("2d"), r = g.createRadialGradient(48, 48, 0, 48, 48, 48);
+  r.addColorStop(0, "rgba(255,250,240,1)"); r.addColorStop(.12, "rgba(255,200,140,.9)"); r.addColorStop(.4, "rgba(255,138,61,.28)"); r.addColorStop(1, "rgba(255,138,61,0)");
+  g.fillStyle = r; g.fillRect(0, 0, 96, 96); })();
+function sizeWire() {
+  wd = Math.min(devicePixelRatio || 1, PF.phone ? 1.75 : 2);
+  wcv.width = Math.round(PF.vw * wd); wcv.height = Math.round(PF.vh * wd);
+}
+sizeWire();
+PF.collectNodes = function () { nodes = [].slice.call(document.querySelectorAll(".node")); };
+PF.collectNodes();
+var flick = 1;
+function bez(a, b, i) {
+  var dy = b.y - a.y, dx = b.x - a.x, bow = Math.abs(dx) < 60 ? -40 * (PF.phone ? .25 : 1) : 0; // bow outwards, into the margin, never over text
+  return [a.x, a.y, a.x + bow, a.y + dy * .5, b.x + bow, b.y - dy * .5, b.x, b.y];
+}
+function bzY(c, t) { var u = 1 - t; return u * u * u * c[1] + 3 * u * u * t * c[3] + 3 * u * t * t * c[5] + t * t * t * c[7]; }
+function bzX(c, t) { var u = 1 - t; return u * u * u * c[0] + 3 * u * u * t * c[2] + 3 * u * t * t * c[4] + t * t * t * c[6]; }
+function drawWire(dt) {
+  var vw = PF.vw, vh = PF.vh, head = vh * (PF.phone ? .5 : .58);
+  var pts = [];
+  for (var i = 0; i < nodes.length; i++) {
+    var r = nodes[i].getBoundingClientRect();
+    if (!r.width) continue;
+    pts.push({ x: r.left + r.width / 2, y: r.top + r.height / 2, n: nodes[i], gap: nodes[i].hasAttribute("data-gap") });
+  }
+  wx.setTransform(wd, 0, 0, wd, 0, 0);
+  wx.clearRect(0, 0, vw, vh);
+  var segs = [];
+  for (i = 0; i < pts.length - 1; i++) {
+    var a = pts[i], b = pts[i + 1];
+    if (a.gap) continue;
+    if (Math.max(a.y, b.y) < -80 || Math.min(a.y, b.y) > vh + 80) continue;
+    segs.push(bez(a, b, i));
+  }
+  // winter: the current turns cold and flickers
+  var w = PF.byName.winter, cold = 0;
+  if (w && w.rect) { cold = w.rect.top < head && w.rect.bottom > head ? 1 : 0; }
+  if (cold && !PF.RM) { if (Math.random() < .08) flick = .25 + Math.random() * .5; else flick += (1 - flick) * .08; } else flick = 1;
+  function path() { wx.beginPath(); segs.forEach(function (c) { wx.moveTo(c[0], c[1]); wx.bezierCurveTo(c[2], c[3], c[4], c[5], c[6], c[7]); }); }
+  path();
+  wx.lineCap = "round";
+  wx.strokeStyle = "rgba(234,244,255,.13)"; wx.lineWidth = 1.25; wx.setLineDash([]); wx.stroke();
+  wx.save(); wx.beginPath(); wx.rect(0, -10, vw, head + 10); wx.clip();
+  path();
+  wx.globalAlpha = flick;
+  wx.strokeStyle = cold ? "rgba(140,180,255,.16)" : "rgba(255,138,61,.17)"; wx.lineWidth = PF.phone ? 6 : 8; wx.stroke();
+  wx.strokeStyle = cold ? "#a9c6ff" : "#ffb37a"; wx.lineWidth = 1.8; wx.stroke();
+  if (!PF.RM) {
+    PF.flow = (PF.flow || 0) + dt * .09;
+    wx.setLineDash([3, 26]); wx.lineDashOffset = -PF.flow; wx.strokeStyle = "rgba(255,248,236,.95)"; wx.lineWidth = 2.6; wx.stroke(); wx.setLineDash([]);
+  }
+  wx.restore(); wx.globalAlpha = 1;
+  // head spark at the frontier
+  for (i = 0; i < segs.length; i++) {
+    var c = segs[i];
+    if ((c[1] - head) * (c[7] - head) <= 0 && c[1] !== c[7]) {
+      var lo = 0, hi = 1, up = c[7] > c[1];
+      for (var k = 0; k < 18; k++) { var m = (lo + hi) / 2; if ((bzY(c, m) < head) === up) lo = m; else hi = m; }
+      var hx = bzX(c, lo), sz = (PF.phone ? 64 : 84) * (cold ? flick : 1);
+      wx.globalCompositeOperation = "lighter"; wx.drawImage(spark, hx - sz / 2, head - sz / 2, sz, sz); wx.globalCompositeOperation = "source-over";
+    }
+  }
+  // broken line: sparks at both ends of the gap
+  for (i = 0; i < pts.length - 1; i++) {
+    if (!pts[i].gap || pts[i].y > head || PF.RM) continue;
+    [pts[i], pts[i + 1]].forEach(function (q, j) {
+      wx.strokeStyle = "rgba(255,200,140,.85)"; wx.lineWidth = 1.2; wx.beginPath();
+      for (var s = 0; s < (PF.phone ? 3 : 6); s++) { if (Math.random() < .5) continue; var an = Math.random() * 6.28, l = 6 + Math.random() * 18; wx.moveTo(q.x, q.y); wx.lineTo(q.x + Math.cos(an) * l, q.y + Math.sin(an) * l); }
+      wx.stroke();
+      wx.globalCompositeOperation = "lighter"; var sz2 = 40 + Math.random() * 30; wx.drawImage(spark, q.x - sz2 / 2, q.y - sz2 / 2, sz2, sz2); wx.globalCompositeOperation = "source-over";
+    });
+  }
+  pts.forEach(function (q) { var on = q.y < head; if (on !== q.n._on) { q.n._on = on; q.n.classList.toggle("on", on); } });
+}
+
+/* ---------------- inertial scrolling (mouse and trackpad only; touch keeps native momentum) ---------------- */
+if (window.Lenis && !PF.RM && matchMedia("(pointer: fine)").matches) {
+  PF.lenis = new Lenis({ lerp: 0.085, smoothWheel: true, wheelMultiplier: 0.9, autoRaf: false });
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a) return;
+    var id = a.getAttribute("href"), el = id === "#top" ? 0 : document.querySelector(id); if (el === null) return;
+    e.preventDefault(); PF.lenis.scrollTo(el, { duration: 1.6 });
+  });
+}
+
+/* ---------------- auto scroll: one button plays the whole story at a steady pace ---------------- */
+var autoBtn = document.getElementById("auto"), auto = { on: false, y: 0 };
+function maxY() { return document.documentElement.scrollHeight - innerHeight; }
+function setAuto(on) {
+  auto.on = on; autoBtn.classList.toggle("on", on); autoBtn.setAttribute("aria-pressed", on ? "true" : "false");
+  autoBtn.querySelector("span").textContent = on ? "Pause" : (scrollY >= maxY() - 4 ? "Play again" : "Auto scroll");
+  if (on) {
+    if (scrollY >= maxY() - 4) { if (PF.lenis) PF.lenis.scrollTo(0, { immediate: true, force: true }); else scrollTo(0, 0); auto.y = 0; }
+    else auto.y = PF.lenis ? PF.lenis.scroll : scrollY;
+  }
+}
+autoBtn.addEventListener("click", function () { setAuto(!auto.on); });
+// any manual scroll or tap hands control back to the visitor
+["wheel", "touchstart", "keydown", "pointerdown"].forEach(function (ev) {
+  addEventListener(ev, function (e) { if (auto.on && !(e.target && e.target.closest && e.target.closest("#auto"))) setAuto(false); }, { passive: true });
+});
+function autoStep(dt) {
+  if (!auto.on) return;
+  auto.y += PF.vh * (PF.phone ? .13 : .15) * dt / 1000;   // about one screen every 7 seconds
+  var m = maxY(); if (auto.y >= m) { auto.y = m; setAuto(false); }
+  if (PF.lenis) PF.lenis.scrollTo(auto.y, { immediate: true, force: true }); else scrollTo(0, auto.y);
+}
+
+/* ---------------- main loop ---------------- */
+var bar = document.getElementById("bar"), last = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  var dt = Math.min(64, now - last); last = now; PF.t = now;
+  autoStep(dt);
+  if (PF.lenis) PF.lenis.raf(now);
+  var vh = PF.vh;
+  for (var i = 0; i < PF.scenes.length; i++) {
+    var sc = PF.scenes[i], r = sc.el.getBoundingClientRect();
+    sc.rect = r;
+    sc.p = clamp(-r.top / Math.max(1, r.height - vh), 0, 1);
+    sc.vis = r.bottom > -40 && r.top < vh + 40;
+    sc.dist = r.bottom < 0 ? -r.bottom / vh : r.top > vh ? (r.top - vh) / vh : 0;
+    if (sc.seq) { sc.seq.dist = sc.dist; if (sc.dist > 1.5 && sc.seq.bm && sc.seq.bm.size) sc.seq.clearBitmaps(); } // free memory far away
+    if (!sc.vis) continue;
+    // steps
+    if (sc.steps.length) {
+      var N = sc.steps.length, x = sc.p * N, si = Math.min(N - 1, Math.floor(x)), s = x - si;
+      for (var j = 0; j < N; j++) {
+        var v = 0;
+        if (j === si) v = Math.min(si === 0 ? 1 : smooth(s / .22), si === N - 1 ? 1 : smooth((1 - s) / .16));
+        setV(sc.steps[j], v);
+      }
+      if (si !== sc.step) { sc.step = si; sc.dots.forEach(function (d, k) { d.classList.toggle("on", k === si); }); if (sc.onStep) sc.onStep(si); }
+      sc.local = s;
+    }
+    // scene reveals (staggered)
+    var start = +(sc.el.dataset.rv || 0);
+    for (j = 0; j < sc.rv.length; j++) {
+      var el = sc.rv[j];
+      if (sc.name === "hero") continue;
+      setV(el, smooth((sc.p - start - el._k * .035) / .14));
+    }
+    if (sc.seq) sc.seq.draw(sc.seqP != null ? sc.seqP : sc.p);
+    var hs = PF.hooks[sc.name]; if (hs) for (j = 0; j < hs.length; j++) hs[j](sc, dt);
+  }
+  for (i = 0; i < flowRv.length; i++) {
+    var e = flowRv[i], rr = e.getBoundingClientRect();
+    if (rr.top > vh * 1.1 || rr.bottom < -vh * .2) continue;
+    setV(e, smooth((vh * .94 - rr.top) / (vh * .3)));
+  }
+  var hs2 = PF.hooks.frame; if (hs2) for (i = 0; i < hs2.length; i++) hs2[i](dt);
+  drawWire(dt);
+  var d = document.documentElement;
+  bar.style.transform = "scaleX(" + (scrollY / Math.max(1, d.scrollHeight - vh)).toFixed(4) + ")";
+  Loader.pump();
+}
+var rT;
+addEventListener("resize", function () {
+  clearTimeout(rT);
+  rT = setTimeout(function () {
+    var wasPhone = PF.phone; measure(); sizeWire();
+    PF.scenes.forEach(function (sc) { if (sc.seq) { var t = tier(); if (t !== sc.seq.tier) { sc.seq.tier = t; sc.seq.ptr = 0; } sc.seq.drawn = -1; } });
+    var hs = PF.hooks.resize; if (hs) hs.forEach(function (f) { f(wasPhone !== PF.phone); });
+  }, 120);
+});
+PF.start = function () { requestAnimationFrame(frame); };
+})();
