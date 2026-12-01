@@ -100,7 +100,7 @@ function sizeSnow() {
 sizeSnow(); PF.on("resize", sizeSnow);
 PF.on("winter", function (sc, dt) {
   wimg.style.transform = "translate3d(0," + ((.5 - sc.p) * 5).toFixed(2) + "%,0)";
-  var lit = Math.round(clamp((sc.p - .08) / .45, 0, 1) * 6);
+  var lit = Math.round(clamp((sc.p - .06) / .7, 0, 1) * 6);
   months.forEach(function (m, i) { var on = i >= 3 && i <= 8 && i - 3 < lit; if (on !== m._on) { m._on = on; m.classList.toggle("on", on); } });
   if (!flakes.length || PF.RM) return;
   var W = snow.width, H = snow.height, d = snow._d;
@@ -118,7 +118,7 @@ var dayEl = $("#day"), qtok = $("#qtok"), ladder = $$("#ladder li"), lastLv = -1
 var MSG = ["", "“When will the Surkhan line be ready?” sent to the Ministry of Energy of Uzbekistan.", "No reply in 7 working days: a polite reminder goes to the same office.", "No reply in 14 days: the working group takes the question.", "No reply in 30 days: it is on the energy ministers’ table."];
 var ANS = "<b>Answered after the ministers stepped in:</b> “still being built; August 2027 restated as a projection.” The card updates: the line stays red, now with an official source.";
 PF.on("clock", function (sc) {
-  var c = clamp((sc.p - .04) / .9, 0, 1), day = Math.round(c * 34), lv = day >= 30 ? 4 : day >= 14 ? 3 : day >= 7 ? 2 : 1, ans = c > .97;
+  var c = clamp((sc.p - .03) / .92, 0, 1), day = Math.round(c * 34), lv = day >= 30 ? 4 : day >= 14 ? 3 : day >= 7 ? 2 : 1, ans = c > .97;
   if (day !== lastDay) { lastDay = day; dayEl.textContent = day; }
   var key = ans ? 9 : lv; if (key === lastLv) return; lastLv = key;
   ladder.forEach(function (li) { var l = +li.dataset.l; li.classList.toggle("here", !ans && l === lv); li.classList.toggle("done", ans && l === 4); });
@@ -139,9 +139,8 @@ PF.on("finale", function (sc) { sc.seqP = clamp(sc.p / .75, 0, 1); });
 PF.byName.hero.seqP = 0;
 // hero: the bulb flickers on and burns bright within the first part of the scroll
 PF.on("hero", function (sc) {
-  var q = clamp(sc.p / .78, 0, 1), f;
-  if (q < .15) f = q / .15 * 10; else if (q < .7) f = 10 + (q - .15) / .55 * 30; else f = 40 + (q - .7) / .3 * 55;
-  sc.seqP = f / 95;
+  // linear: scroll distance maps 1:1 to film time, so the bulb never speeds up or slows down by itself
+  sc.seqP = clamp(sc.p / .85, 0, 1);
 });
 
 /* ---------- the three line films play by themselves while on screen ---------- */

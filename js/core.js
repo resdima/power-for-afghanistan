@@ -245,8 +245,8 @@ function drawWire(dt) {
 }
 
 /* ---------------- inertial scrolling (mouse and trackpad only; touch keeps native momentum) ---------------- */
-if (window.Lenis && !PF.RM && matchMedia("(pointer: fine)").matches) {
-  PF.lenis = new Lenis({ lerp: 0.085, smoothWheel: true, wheelMultiplier: 0.9, autoRaf: false });
+if (window.Lenis && !PF.RM && !PF.phone && (matchMedia("(any-pointer: fine)").matches || /[?&]smooth=1/.test(location.search))) {
+  PF.lenis = new Lenis({ lerp: 0.1, smoothWheel: true, wheelMultiplier: 0.75, autoRaf: false });
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a) return;
     var id = a.getAttribute("href"), el = id === "#top" ? 0 : document.querySelector(id); if (el === null) return;
@@ -294,7 +294,7 @@ function frame(now) {
     // so a fast flick or a big wheel jump plays at a calm speed instead of racing through
     if (sc.ps == null || !wasVis || PF.RM) sc.ps = raw;
     else {
-      var span = Math.max(1, r.height - vh), maxStep = (1.4 * vh / span) * dt / 1000;
+      var span = Math.max(1, r.height - vh), maxStep = (1.1 * vh / span) * dt / 1000;
       var st = (raw - sc.ps) * (1 - Math.exp(-dt / 120));
       sc.ps += clamp(st, -maxStep, maxStep);
     }
@@ -318,7 +318,7 @@ function frame(now) {
     for (j = 0; j < sc.rv.length; j++) {
       var el = sc.rv[j];
       if (sc.name === "hero") continue;
-      setV(el, smooth((sc.p - start - el._k * .035) / .14));
+      setV(el, smooth((sc.p - start - el._k * .05) / .18));
     }
     if (sc.seq) sc.seq.draw(sc.seqP != null ? sc.seqP : sc.p);
     var hs = PF.hooks[sc.name]; if (hs) for (j = 0; j < hs.length; j++) hs[j](sc, dt);
