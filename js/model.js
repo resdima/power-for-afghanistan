@@ -57,7 +57,7 @@ function initGL() {
   renderer.setClearColor(0x070b14, 1);
   scene = new THREE.Scene();
   scene.fog = new THREE.FogExp2(0x070b14, 0.0046);
-  camera = new THREE.PerspectiveCamera(34, 1, 0.5, 2000);
+  camera = new THREE.PerspectiveCamera(34, 1, 0.5, 2000); PF.cam = camera;
   const pm = new THREE.PMREMGenerator(renderer);
   scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.6;
   scene.add(new THREE.HemisphereLight(0x2a3a66, 0x05070c, 0.55));
@@ -437,7 +437,7 @@ function questionProps() {
 /* ---------------- camera path ---------------- */
 // first key: high above the valley, the camera then swoops down over the ridges to the station
 const KEYS = [
-  [V(40, 92, 270), V(-20, 6, -10)],
+  [V(0, 74, 200), V(-28, 6, -6)],
   [V(-58, 26, 64), V(-90, 9, 0)],
   [V(-62, 30, 56), V(-30, 16, 0)],
   [V(-24, 22, 62), V(0, 9, 0)],
@@ -473,7 +473,8 @@ function frame(s, dt) {
   if (!built) return;
   // inertia: a critically damped spring follows the scroll, so the camera glides and settles softly
   const ds = Math.min(.05, dt / 1000);
-  if (PF.RM) { pS = s.p; pV = 0; } else { pV += ((s.p - pS) * 70 - pV * 16.7) * ds; pS += pV * ds; }
+  const now3 = performance.now(); if (now3 - (frame.last || 0) > 250) { pS = s.p; pV = 0; } frame.last = now3;
+  if (PF.RM) { pS = s.p; pV = 0; } else { pV += ((s.p - pS) * 40 - pV * 12.6) * ds; pS += pV * ds; }
   // three chapters: the scene is rebuilt as the next line while the screen is dark between them
   const P = clamp(pS, 0, 1) * 3, c = Math.min(2, Math.floor(P)), p = P - c;
   if (c !== cur) { cur = c; applyCountry(); markTab(c); }
