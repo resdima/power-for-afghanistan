@@ -314,7 +314,7 @@ autoBtn.addEventListener("click", function () { setAuto(!auto.on); });
 });
 function autoStep(dt) {
   if (!auto.on) return;
-  auto.y += PF.vh * (PF.phone ? .13 : .15) * dt / 1000;   // about one screen every 7 seconds
+  auto.y += PF.vh * (PF.phone ? .22 : .25) * dt / 1000;   // about one screen every 4 seconds
   var m = maxY(); if (auto.y >= m) { auto.y = m; setAuto(false); }
   if (PF.lenis) PF.lenis.scrollTo(auto.y, { immediate: true, force: true }); else scrollTo(0, auto.y);
 }
