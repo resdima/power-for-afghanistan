@@ -135,10 +135,14 @@ function placeSocket() {
   sock.style.left = (x - 8) + "px"; sock.style.top = (PF.vh * .07) + "px";
 }
 placeSocket(); PF.on("resize", placeSocket);
-PF.on("finale", function (sc) { sc.seqP = smooth(sc.p / .7); });
+PF.on("finale", function (sc) { sc.seqP = clamp(sc.p / .75, 0, 1); });
 PF.byName.hero.seqP = 0;
 // hero: the bulb flickers on and burns bright within the first part of the scroll
-PF.on("hero", function (sc) { sc.seqP = clamp(sc.p / .72, 0, 1); });
+PF.on("hero", function (sc) {
+  var q = clamp(sc.p / .78, 0, 1), f;
+  if (q < .15) f = q / .15 * 10; else if (q < .7) f = 10 + (q - .15) / .55 * 30; else f = 40 + (q - .7) / .3 * 55;
+  sc.seqP = f / 95;
+});
 
 /* ---------- the three line films play by themselves while on screen ---------- */
 $$("video.lv").forEach(function (v) {

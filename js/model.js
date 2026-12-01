@@ -38,7 +38,7 @@ const tabs = [...document.querySelectorAll(".tabs button")];
 function markTab(c) { tabs.forEach((t) => t.setAttribute("aria-pressed", +t.dataset.c === c ? "true" : "false")); }
 tabs.forEach((b) => b.addEventListener("click", () => {
   const r = sc.el.getBoundingClientRect(), top = scrollY + r.top, span = sc.el.offsetHeight - innerHeight;
-  const y = top + span * (+b.dataset.c / 3 + 0.03);
+  const y = top + span * (+b.dataset.c / 3 + 0.04);
   if (PF.lenis) PF.lenis.scrollTo(y, { duration: 1.8 }); else scrollTo({ top: y, behavior: "smooth" });
 }));
 const chapEl = document.getElementById("mchap"), fadeEl = document.getElementById("mfade");
@@ -477,16 +477,16 @@ function frame(s, dt) {
   // three chapters: the scene is rebuilt as the next line while the screen is dark between them
   const P = clamp(pS, 0, 1) * 3, c = Math.min(2, Math.floor(P)), p = P - c;
   if (c !== cur) { cur = c; applyCountry(); markTab(c); }
-  const dB = Math.min(Math.abs(P - 1), Math.abs(P - 2)), fade = PF.RM ? 0 : 1 - smooth(dB / .045);
+  const dB = Math.min(Math.abs(P - 1), Math.abs(P - 2)), fade = PF.RM ? 0 : 1 - smooth(dB / .09);
   fadeEl.style.opacity = fade.toFixed(3);
-  const ci = Math.min(2, Math.round(P)), title = smooth((.042 - dB) / .025);
+  const ci = Math.min(2, Math.round(P)), title = smooth((.08 - dB) / .04);
   if (chapEl._c !== ci) { chapEl._c = ci; chapEl.innerHTML = "<small>Line 0" + (ci + 1) + " of 03</small><b>" + LINES[ci].t + "</b><span>" + COUNTRY[ci].from + " → Afghanistan</span>"; }
   chapEl.style.opacity = (ci > 0 && !PF.RM ? title : 0).toFixed(3);
   U.time.value += PF.RM ? 0 : dt / 1000;
   U.charge.value = clamp(p * 1.25 - .05, 0, 1);
   U.lit.value = smooth((p - .62) / .3);
   cameraAt(p);
-  if (c < 2) { const up = smooth((p - .86) / .14); tmpP.y += up * 80; tmpP.z += up * 40; tmpT.y += up * 30; }   // rise out of the city into the dark
+  if (c < 2) { const up = smooth((p - .8) / .2); tmpP.y += up * 80; tmpP.z += up * 40; tmpT.y += up * 30; }   // rise out of the city into the dark
   camP.copy(tmpP); camT.copy(tmpT);
   camera.position.copy(camP);
   if (!PF.phone) { camera.position.x += mouseX * 3; camera.position.y -= mouseY * 2; }

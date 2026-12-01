@@ -288,8 +288,17 @@ function frame(now) {
   for (var i = 0; i < PF.scenes.length; i++) {
     var sc = PF.scenes[i], r = sc.el.getBoundingClientRect();
     sc.rect = r;
-    sc.p = clamp(-r.top / Math.max(1, r.height - vh), 0, 1);
+    var raw = clamp(-r.top / Math.max(1, r.height - vh), 0, 1), wasVis = sc.vis;
     sc.vis = r.bottom > -40 && r.top < vh + 40;
+    // steady pace: the animation follows the scroll smoothly, but never faster than ~1.4 screens per second,
+    // so a fast flick or a big wheel jump plays at a calm speed instead of racing through
+    if (sc.ps == null || !wasVis || PF.RM) sc.ps = raw;
+    else {
+      var span = Math.max(1, r.height - vh), maxStep = (1.4 * vh / span) * dt / 1000;
+      var st = (raw - sc.ps) * (1 - Math.exp(-dt / 120));
+      sc.ps += clamp(st, -maxStep, maxStep);
+    }
+    sc.raw = raw; sc.p = sc.ps;
     sc.dist = r.bottom < 0 ? -r.bottom / vh : r.top > vh ? (r.top - vh) / vh : 0;
     if (sc.seq) { sc.seq.dist = sc.dist; if (sc.dist > 1.5 && sc.seq.bm && sc.seq.bm.size) sc.seq.clearBitmaps(); } // free memory far away
     if (!sc.vis) continue;
