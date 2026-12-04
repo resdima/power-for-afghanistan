@@ -497,3 +497,13 @@ footer a{color:var(--ice)}
  .finale .cta a{min-height:44px}
  .finale .frame::after{background:linear-gradient(90deg,var(--void) 0,rgba(3,4,5,.8) 26%,rgba(3,4,5,0) 58%),linear-gradient(0deg,var(--void) 0,rgba(3,4,5,0) 18%)}
 }
+
+/* --- winter: 3D valley replaces the picture once it has drawn its first frame --- */
+#w3d{opacity:0;transition:opacity .8s ease;z-index:1}
+.w3d-on #w3d{opacity:1}
+.w3d-on .wimg,.w3d-on #snow,.w3d-on .frame canvas.amb{display:none}
+.winter.w3d-on .frame::after{background:linear-gradient(90deg,rgba(3,4,5,.9) 0,rgba(3,4,5,.55) 30%,rgba(3,4,5,0) 56%),linear-gradient(0deg,rgba(3,4,5,.7) 0,rgba(3,4,5,0) 30%)}
+@media (max-width:767px){
+ #w3d{top:var(--navh);bottom:auto;height:var(--mh);-webkit-mask-image:linear-gradient(180deg,#000 0,#000 78%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 78%,transparent 100%)}
+ .winter.w3d-on .frame::after{background:linear-gradient(0deg,rgba(3,4,5,.94) 0,rgba(3,4,5,.75) 22%,rgba(3,4,5,0) 48%)}
+}
