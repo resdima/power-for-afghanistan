@@ -186,14 +186,18 @@ function bez(a, b, i) {
 }
 function bzY(c, t) { var u = 1 - t; return u * u * u * c[1] + 3 * u * u * t * c[3] + 3 * u * t * t * c[5] + t * t * t * c[7]; }
 function bzX(c, t) { var u = 1 - t; return u * u * u * c[0] + 3 * u * u * t * c[2] + 3 * u * t * t * c[4] + t * t * t * c[6]; }
-function drawWire(dt) {
-  var vw = PF.vw, vh = PF.vh, head = vh * (PF.phone ? .5 : .58);
-  var pts = [];
+var nodePts = [];
+function readNodes() {
+  nodePts = [];
   for (var i = 0; i < nodes.length; i++) {
     var r = nodes[i].getBoundingClientRect();
     if (!r.width) continue;
-    pts.push({ x: r.left + r.width / 2, y: r.top + r.height / 2, n: nodes[i], gap: nodes[i].hasAttribute("data-gap") });
+    nodePts.push({ x: r.left + r.width / 2, y: r.top + r.height / 2, n: nodes[i], gap: nodes[i].hasAttribute("data-gap") });
   }
+}
+function drawWire(dt) {
+  var vw = PF.vw, vh = PF.vh, head = vh * (PF.phone ? .5 : .58);
+  var pts = nodePts, i;
   wx.setTransform(wd, 0, 0, wd, 0, 0);
   wx.clearRect(0, 0, vw, vh);
   var segs = [];
@@ -258,7 +262,16 @@ function SmoothScroll() {
     if (s.anim) { s.anim = null; s.target = s.cur; }
     s.target = clamp(s.target + d * WHEEL_MULT, 0, maxScroll());
   }, { passive: false });
-  addEventListener("scroll", function () {          // keyboard, scrollbar, find-in-page: follow them
+  addEventListener("keydown", function (e) {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+    var t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(t.tagName))) return;
+    var h = innerHeight, d = { ArrowDown: 80, ArrowUp: -80, PageDown: h * .85, PageUp: -h * .85, " ": e.shiftKey ? -h * .85 : h * .85 }[e.key];
+    if (e.key === "Home") d = -1e9; if (e.key === "End") d = 1e9;
+    if (d == null) return;
+    e.preventDefault(); if (s.anim) { s.anim = null; s.target = s.cur; }
+    s.target = clamp(s.target + d, 0, maxScroll());
+  });
+  addEventListener("scroll", function () {          // scrollbar, find-in-page: follow them
     if (Math.abs(scrollY - s.cur) > 2) { s.cur = s.target = s.scroll = scrollY; s.anim = null; }
   }, { passive: true });
   s.raf = function (now) {
@@ -326,19 +339,23 @@ function frame(now) {
   var dt = Math.min(64, now - last); last = now; PF.t = now;
   autoStep(dt);
   if (PF.lenis) PF.lenis.raf(now);
-  var vh = PF.vh;
-  for (var i = 0; i < PF.scenes.length; i++) {
-    var sc = PF.scenes[i], r = sc.el.getBoundingClientRect();
+  var vh = PF.vh, rects = [], i;
+  for (i = 0; i < PF.scenes.length; i++) rects.push(PF.scenes[i].el.getBoundingClientRect());     // read phase
+  var flowRects = flowRv.map(function (e) { return e.getBoundingClientRect(); });
+  readNodes();
+  for (i = 0; i < PF.scenes.length; i++) {
+    var sc = PF.scenes[i], r = rects[i];
     sc.rect = r;
     var raw = clamp(-r.top / Math.max(1, r.height - vh), 0, 1), wasVis = sc.vis;
     sc.vis = r.bottom > -40 && r.top < vh + 40;
-    // steady pace: the animation follows the scroll smoothly, but never faster than ~1.4 screens per second,
-    // so a fast flick or a big wheel jump plays at a calm speed instead of racing through
+    // steady pace: the page itself is speed-limited, so the animation only glides after it (never slower than
+    // the page). If it lagged behind, it would have to jump to its end when the scene scrolls away.
     if (sc.ps == null || !wasVis || PF.RM) sc.ps = raw;
     else {
-      var span = Math.max(1, r.height - vh), maxStep = (0.6 * vh / span) * Math.min(dt, 34) / 1000;
-      var st = (raw - sc.ps) * (1 - Math.exp(-dt / 120));
+      var span = Math.max(1, r.height - vh), maxStep = (1.4 * vh / span) * dt / 1000;
+      var st = (raw - sc.ps) * (1 - Math.exp(-dt / 90));
       sc.ps += clamp(st, -maxStep, maxStep);
+      if (raw === 1 || raw === 0) sc.ps += (raw - sc.ps) * (1 - Math.exp(-dt / 60));   // settle fully at the ends
     }
     sc.raw = raw; sc.p = sc.ps;
     sc.dist = r.bottom < 0 ? -r.bottom / vh : r.top > vh ? (r.top - vh) / vh : 0;
@@ -366,7 +383,7 @@ function frame(now) {
     var hs = PF.hooks[sc.name]; if (hs) for (j = 0; j < hs.length; j++) hs[j](sc, dt);
   }
   for (i = 0; i < flowRv.length; i++) {
-    var e = flowRv[i], rr = e.getBoundingClientRect();
+    var e = flowRv[i], rr = flowRects[i];
     if (rr.top > vh * 1.1 || rr.bottom < -vh * .2) continue;
     setV(e, smooth((vh * .94 - rr.top) / (vh * .3)));
   }

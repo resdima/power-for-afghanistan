@@ -45,7 +45,7 @@ const chapEl = document.getElementById("mchap"), fadeEl = document.getElementByI
 
 /* ---------------- renderer ---------------- */
 const canvas = document.getElementById("m3d"), labelsEl = document.getElementById("mlabels");
-let renderer, scene, camera, composer, bloom, built = false, quality = 1, slow = 0;
+let cvW = 1, cvH = 1, renderer, scene, camera, composer, bloom, built = false, quality = 1, slow = 0;
 const U = { time: { value: 0 }, charge: { value: 0 }, lit: { value: 0 } };
 const groups = {}, markers = [], tags = [];
 
@@ -77,7 +77,8 @@ function setupComposer() {
 function resize() {
   if (!renderer) return;
   const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
-  const pr = Math.min(devicePixelRatio || 1, PF.phone ? 1.6 : 1.75) * quality;
+  cvW = w; cvH = h;
+  const pr = Math.min(devicePixelRatio || 1, PF.phone ? 1.4 : 1.35) * quality;
   renderer.setPixelRatio(pr); renderer.setSize(w, h, false);
   camera.aspect = w / h; camera.fov = PF.phone ? 50 : 34;
   // phone: the picture fills the screen and text covers the bottom, so lift the scene into the free upper part
@@ -514,7 +515,7 @@ function frame(s, dt) {
   });
   if (composer) composer.render(); else renderer.render(scene, camera);
   // HTML labels follow the 3D points
-  const w = canvas.clientWidth, h = canvas.clientHeight;
+  const w = cvW, h = cvH;   // cached on resize: no layout read every frame
   markers.forEach((m, i) => {
     pv.copy(m.p); pv.project(camera);
     const vis = pv.z < 1 && Math.abs(pv.x) < 1.1 && Math.abs(pv.y) < 1.1;

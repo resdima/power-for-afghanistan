@@ -172,7 +172,9 @@ var CH = [["top", "Start"], ["map", "Region"], ["gaps", "Gaps"], ["lines", "Thre
 var rail = $("#rail"), chEls = CH.map(function (c) { return document.getElementById(c[0]); });
 rail.innerHTML = CH.map(function (c) { return "<li><a href=\"#" + c[0] + "\" tabindex=\"-1\"><i></i><span>" + c[1] + "</span></a></li>"; }).join("");
 var railLis = $$("li", rail), curCh = -1;
+var railTick = 0;
 PF.on("frame", function () {
+  if (++railTick % 8) return;
   var y = PF.vh * .4, k = 0;
   for (var i = 0; i < chEls.length; i++) if (chEls[i] && chEls[i].getBoundingClientRect().top <= y) k = i;
   if (k !== curCh) { curCh = k; railLis.forEach(function (li, j) { li.classList.toggle("on", j === k); li.classList.toggle("past", j < k); }); }

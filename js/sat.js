@@ -31,13 +31,13 @@ function build() {
   frames[0].insertBefore(box, frames[0].firstChild);
   map = new maplibregl.Map({
     container: box, interactive: false, attributionControl: false, fadeDuration: 0,
-    pixelRatio: Math.min(devicePixelRatio || 1, PF.phone ? 1.5 : 2),
+    pixelRatio: Math.min(devicePixelRatio || 1, PF.phone ? 1.25 : 1.35),   // sharp enough for satellite texture, far lighter on the GPU
     center: ROUTES.uz.a, zoom: 7.5, pitch: 55, bearing: 150, maxPitch: 75,
     style: {
       version: 8,
       sources: {
-        s2: { type: "raster", tileSize: 256, maxzoom: 14, tiles: ["https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2022_3857/default/g/{z}/{y}/{x}.jpg"] },
-        dem: { type: "raster-dem", tileSize: 256, maxzoom: 12, encoding: "terrarium", tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"] },
+        s2: { type: "raster", tileSize: 256, maxzoom: 13, tiles: ["https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2022_3857/default/g/{z}/{y}/{x}.jpg"] },
+        dem: { type: "raster-dem", tileSize: 256, maxzoom: 10, encoding: "terrarium", tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"] },
         route: { type: "geojson", data: { type: "FeatureCollection", features: [] } },
         full: { type: "geojson", data: { type: "FeatureCollection", features: [] } },
         head: { type: "geojson", data: { type: "FeatureCollection", features: [] } }
@@ -58,7 +58,7 @@ function build() {
     map.setTerrain({ source: "dem", exaggeration: 2 });
     try { map.setSky({ "sky-color": "#0b1424", "horizon-color": "#1b2b47", "fog-color": "#0a1222", "sky-horizon-blend": 0.6, "horizon-fog-blend": 0.7, "fog-ground-blend": 0.35 }); } catch (e) {}
     ready = true;
-    if (cur) setRoute(cur, true);
+    if (cur) { setRoute(cur, true); frame(cur, 0); }
   });
 }
 function setRoute(key, force) {
@@ -79,14 +79,17 @@ function frame(key, p) {
   if (!ready || cur !== key) return;
   var R = ROUTES[key], br = bearing(R.a, R.b), mid = lerpLL(R.a, R.b, .5);
   var t = smooth((p - .12) / .7), head = lerpLL(R.a, R.b, t);
-  map.getSource("route").setData({ type: "Feature", geometry: { type: "LineString", coordinates: [R.a, t > .001 ? head : lerpLL(R.a, R.b, .001)] } });
-  map.getSource("head").setData({ type: "Feature", geometry: { type: "Point", coordinates: head } });
-  var span = Math.hypot(R.b[0] - R.a[0], R.b[1] - R.a[1]), zWide = (PF.phone ? 7.1 : 7.6) - Math.log2(span / 1.6), zNear = PF.phone ? 8.6 : 9.1;
+  if (Math.abs(t - (frame.lt == null ? -1 : frame.lt)) < 1e-4 && frame.lk === key) { /* same line length */ } else { frame.lt = t; frame.lk = key; map.getSource("route").setData({ type: "Feature", geometry: { type: "LineString", coordinates: [R.a, t > .001 ? head : lerpLL(R.a, R.b, .001)] } });
+  map.getSource("head").setData({ type: "Feature", geometry: { type: "Point", coordinates: head } }); }
+  var span = Math.hypot(R.b[0] - R.a[0], R.b[1] - R.a[1]), zWide = Math.max(7, (PF.phone ? 7.1 : 7.6) - Math.log2(span / 1.6)), zNear = PF.phone ? 8.8 : 9.3;   // a lower horizon loads far fewer tiles
   var w = 1 - smooth(p / .18) + smooth((p - .86) / .14);               // 1 = wide, 0 = close
   w = clamp(w, 0, 1);
   var behind = lerpLL(head, R.a, .12 * (1 - w));                         // camera looks a little behind the head
   var center = [lerp(behind[0], mid[0], w), lerp(behind[1], mid[1], w)];
-  map.jumpTo({ center: center, zoom: lerp(zNear, zWide, w), pitch: lerp(70, 50, w), bearing: br - 18 + 18 * w });
+  var cam = [center[0], center[1], lerp(zNear, zWide, w), lerp(62, 46, w), br - 18 + 18 * w], lc = frame.lc;
+  if (lc && Math.abs(cam[0] - lc[0]) < 1e-5 && Math.abs(cam[1] - lc[1]) < 1e-5 && Math.abs(cam[2] - lc[2]) < 1e-4 && Math.abs(cam[4] - lc[4]) < .01) return;
+  frame.lc = cam;
+  map.jumpTo({ center: [cam[0], cam[1]], zoom: cam[2], pitch: cam[3], bearing: cam[4] });
 }
 // keep the map in the line that is on screen
 ["uz", "tj", "tm"].forEach(function (key) {
@@ -99,7 +102,7 @@ function frame(key, p) {
 // start loading a screen and a half before the first line
 PF.on("frame", function () {
   if (map || loading) return;
-  var first = PF.byName.uz; if (first && first.dist < 1.5) loadLib(function () { if (!map) { build(); setRoute("uz", true); } });
+  var first = PF.byName.uz; if (first && first.dist < 3) loadLib(function () { if (!map) { build(); setRoute("uz", true); } });
 });
 PF.on("resize", function () { if (map) map.resize(); });
 })();
