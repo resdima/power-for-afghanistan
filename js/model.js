@@ -54,7 +54,7 @@ const groups = {}, markers = [], tags = [];
 
 function initGL() {
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance", preserveDrawingBuffer: !!PF.CAP });
   } catch (e) { sc.el.classList.add("nogl"); return false; }
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
   renderer.setClearColor(0x070b14, 1);
@@ -70,7 +70,7 @@ function initGL() {
   return true;
 }
 function setupComposer() {
-  if (PF.phone) { composer = null; return; }
+  if (PF.phone && !PF.CAP) { composer = null; return; }
   composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
   bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.75, 0.5, 0.42);
@@ -301,21 +301,22 @@ function markerObjects() {
     const rm = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, toneMapped: false, depthWrite: false });
     const ring = new THREE.Mesh(rg, rm); ring.position.set(p.x, .3, p.z);
     scene.add(beam, ring);
-    const tag = document.createElement("div"); tag.className = "mk";
-    tag.innerHTML = "<b>" + "ABCDE"[i] + "</b><span>" + D.QS[i] + "</span>"; labelsEl.appendChild(tag);
-    markers.push({ p, beam, ring, tag, bm, rm });
-  });
-  // place names
-  [["st", V(-80, 0, 16)], ["to", V(66, 0, 14)], ["river", V(0, 0, 30)], ["from", V(-40, 0, 34)], ["af", V(40, 0, 34)]].forEach((t) => {
-    const el = document.createElement("div"); el.className = "mn"; labelsEl.appendChild(el); tags.push({ key: t[0], p: t[1], el });
+    markers.push({ p, beam, ring, tag: mkTags[i], bm, rm });
   });
 }
+// HTML labels: the five question pins and the place names (made once, used by live 3D and by the frames)
+const mkTags = MPOS.map((p, i) => { const tag = document.createElement("div"); tag.className = "mk"; tag.innerHTML = "<b>" + "ABCDE"[i] + "</b><span>" + D.QS[i] + "</span>"; labelsEl.appendChild(tag); return tag; });
+[["st", V(-80, 0, 16)], ["to", V(66, 0, 14)], ["river", V(0, 0, 30)], ["from", V(-40, 0, 34)], ["af", V(40, 0, 34)]].forEach((t) => {
+  const el = document.createElement("div"); el.className = "mn"; labelsEl.appendChild(el); tags.push({ key: t[0], p: t[1], el });
+});
 function applyCountry() {
   const C = COUNTRY[cur], L = LINES[cur];
+  mkTags.forEach((t, i) => t.style.setProperty("--c", D.C[L.st[i]]));
+  tags.forEach((t) => { t.el.textContent = { st: C.st, to: TM ? TM.sub + " " + C.to : C.to + " substation", river: C.river || (TM ? TM.border : "Border"), from: C.from, af: TM ? TM.af : "Afghanistan" }[t.key]; });
+  if (!groups.sub) return;
   groups.sub.visible = C.kind === "sub"; groups.hydro.visible = C.kind === "hydro"; groups.gas.visible = C.kind === "gas";
   groups.river.visible = !!C.river; groups.border.visible = !C.river;
-  markers.forEach((m, i) => { const col = HEX[L.st[i]]; m.bm.uniforms.uCol.value.setHex(col); m.rm.color.setHex(col); m.tag.style.setProperty("--c", D.C[L.st[i]]); });
-  tags.forEach((t) => { t.el.textContent = { st: C.st, to: TM ? TM.sub + " " + C.to : C.to + " substation", river: C.river || (TM ? TM.border : "Border"), from: C.from, af: TM ? TM.af : "Afghanistan" }[t.key]; });
+  markers.forEach((m, i) => { const col = HEX[L.st[i]]; m.bm.uniforms.uCol.value.setHex(col); m.rm.color.setHex(col); });
   props.forEach((pr, i) => pr.mats.forEach((m) => m.color.setHex(HEX[L.st[i]])));
 }
 
@@ -418,11 +419,13 @@ function build() {
 const pv = new THREE.Vector3();
 let pS = 0, pV = 0;
 function frame(s, dt) {
-  if (!built) return;
+  if (PF.CAP || (mode === "live" && !built)) return;
   // inertia: a critically damped spring follows the scroll, so the camera glides and settles softly
   const ds = Math.min(.05, dt / 1000);
   const now3 = performance.now(); if (now3 - (frame.last || 0) > 250) { pS = s.p; pV = 0; } frame.last = now3;
   if (PF.RM) { pS = s.p; pV = 0; } else { pV += ((s.p - pS) * 40 - pV * 12.6) * ds; pS += pV * ds; }
+  // frames: the picture on screen decides where the story is, so the dark cut between lines matches it exactly
+  if (mode === "frames") { if (!s.seq || s.seq.cur == null) return; pS = s.seq.cur / (NFM - 1); }
   // three chapters: the scene is rebuilt as the next line while the screen is dark between them
   const P = clamp(pS, 0, 1) * 3, c = Math.min(2, Math.floor(P)), p = P - c;
   if (c !== cur) { cur = c; applyCountry(); markTab(c); }
@@ -431,6 +434,7 @@ function frame(s, dt) {
   const ci = Math.min(2, Math.round(P)), title = smooth((.08 - dB) / .04);
   if (chapEl._c !== ci) { chapEl._c = ci; chapEl.innerHTML = "<small>" + (TM ? TM.line : "Line") + " 0" + (ci + 1) + " " + (TM ? TM.of : "of") + " 03</small><b>" + LINES[ci].t + "</b><span>" + COUNTRY[ci].from + (TM ? " " + TM.toAf : " → Afghanistan") + "</span>"; }
   chapEl.style.opacity = (ci > 0 && !PF.RM ? title : 0).toFixed(3);
+  if (mode === "frames") { frameLabels(s, c); return; }
   U.time.value += PF.RM ? 0 : dt / 1000;
   U.charge.value = clamp(p * 1.25 - .05, 0, 1);
   U.lit.value = smooth((p - .62) / .3);
@@ -482,14 +486,92 @@ function frame(s, dt) {
     slow = 0;
     if (quality > .7) { quality = .7; resize(); }
     else if (composer) { composer = null; }
+    else if (!PF.CAP) toFrames();
   }
 }
+
+/* ---------------- pre-rendered frames: phones (and computers too slow for live 3D) ----------------
+   The same scene rendered once into NFM pictures (with bloom); the HTML labels follow positions saved per frame. */
+const NFM = 240;
+let mode = PF.CAP || !(PF.phone || /[?&]frames/.test(location.search)) ? "live" : "frames", LB = null, lbTier = "", fcv = null, box = null;
+function toFrames() {
+  mode = "frames";
+  if (renderer) { renderer.dispose(); if (renderer.forceContextLoss) renderer.forceContextLoss(); renderer = null; }
+  composer = null; built = false;
+  fcv = document.createElement("canvas"); fcv.className = "seq"; fcv.setAttribute("aria-hidden", "true");
+  fcv.dataset.seq = "model"; fcv.dataset.from = 0; fcv.dataset.to = NFM - 1; fcv.dataset.tiers = "ms";
+  canvas.parentNode.insertBefore(fcv, canvas);
+  sc.el.classList.add("mseq");
+  PF.addSeq(sc, fcv); box = null; applyCountry();
+}
+function loadLabels() {
+  const t = sc.seq.tier; if (lbTier === t) return; lbTier = t; LB = null;
+  fetch("seq/model/" + t + ".json").then((r) => r.json()).then((j) => { if (lbTier === t) LB = j; }, () => {});
+}
+function frameLabels(s, c) {
+  loadLabels();
+  const act = Math.floor(s.step / SPC) === c ? (s.step % SPC) - 1 : -1;
+  if (!box) box = { x: fcv.offsetLeft, y: fcv.offsetTop, w: fcv.clientWidth, h: fcv.clientHeight };
+  if (!LB || !box.w) { mkTags.forEach((t) => { t.style.opacity = 0; }); tags.forEach((t) => { t.el.style.opacity = 0; }); return; }
+  // the frame is drawn "cover" into the canvas: the same scale and offset place the labels
+  const iw = LB.w, ih = LB.h, k = Math.max(box.w / iw, box.h / ih), dw = iw * k, dh = ih * k, ox = box.x + (box.w - dw) / 2, oy = box.y + (box.h - dh) / 2;
+  const f = clamp(s.seq.cur, 0, NFM - 1), a = Math.floor(f), b = Math.min(NFM - 1, a + 1), u = f - a, A = LB.f[a], B = LB.f[b], R = u < .5 ? A : B;
+  const X = (i) => ox + (A[i] + (B[i] - A[i]) * u) * dw, Y = (i) => oy + (A[i + 1] + (B[i + 1] - A[i + 1]) * u) * dh;
+  mkTags.forEach((t, i) => {
+    const j = i * 3; t.style.opacity = R[j + 2];
+    t.style.transform = "translate(" + (X(j) - 14).toFixed(1) + "px," + (Y(j) - 40).toFixed(1) + "px)";
+    t.classList.toggle("on", i === act);
+  });
+  tags.forEach((t, i) => {
+    const j = 15 + i * 3; t.el.style.opacity = R[j + 2];
+    t.el.style.transform = "translate(" + X(j).toFixed(1) + "px," + Y(j).toFixed(1) + "px) translate(-50%,-50%)";
+  });
+}
+if (mode === "frames") toFrames();
+
+/* capture tool (local only, ?capture): render frame i of n at w x h; returns the canvas and label positions */
+if (PF.CAP) PF.capModel = (i, n, w, h) => {
+  if (!built) return null;
+  const g = i / (n - 1), P = clamp(g, 0, 1) * 3, c = Math.min(2, Math.floor(P)), p = P - c;
+  renderer.setPixelRatio(1); renderer.setSize(w, h, false);
+  if (composer) { composer.setPixelRatio(1); composer.setSize(w, h); }
+  camera.aspect = w / h; camera.fov = PF.phone ? 50 : 34; camera.clearViewOffset(); camera.updateProjectionMatrix();
+  if (c !== cur || i === 0) { cur = c; applyCountry(); }
+  U.time.value = g * 120;
+  U.charge.value = clamp(p * 1.25 - .05, 0, 1);
+  U.lit.value = smooth((p - .62) / .3);
+  cameraAt(p);
+  if (c < 2) { const up = smooth((p - .8) / .2); tmpP.y += up * 80; tmpP.z += up * 40; tmpT.y += up * 30; }
+  camera.position.copy(tmpP); camera.lookAt(tmpT);
+  if (groups.flame && groups.gas.visible) { const fl = .8 + Math.sin(U.time.value * 13) * .1 + Math.sin(U.time.value * 7.3) * .1; groups.flame.scale.set(1, fl, 1); groups.flameLight.intensity = 100 * fl; }
+  if (groups.av) groups.av.forEach((a) => { a.visible = Math.sin(U.time.value * 3) > 0; });
+  groups.winMat.uniforms.uPR.value = w / (PF.phone ? 390 : 1037);
+  const si = Math.min(17, Math.floor(g * 18)), act = Math.floor(si / SPC) === c ? (si % SPC) - 1 : -1, e0 = i === 0 ? 1 : .45;
+  markers.forEach((m, k) => {
+    const on = k === act;
+    m.bm.uniforms.uA.value += ((on ? 1 : .12) - m.bm.uniforms.uA.value) * e0;
+    m.rm.opacity += ((on ? .9 : .25) - m.rm.opacity) * e0;
+    const s2 = 1 + (on ? Math.sin(U.time.value * 3) * .15 : 0); m.ring.scale.set(s2, 1, s2);
+  });
+  props.forEach((pr, k) => {
+    pr.k += ((k === act ? 1 : 0) - pr.k) * e0; if (pr.k < .02 && k !== act) pr.k = 0;
+    pr.g.visible = pr.k > .01; if (!pr.g.visible) return;
+    const e = pr.k * pr.k * (3 - 2 * pr.k);
+    if (pr.noScale) pr.mats.forEach((m) => { m.opacity = .95 * e; }); else pr.g.scale.setScalar(Math.max(.001, e));
+    pr.tick(U.time.value);
+  });
+  if (composer) composer.render(); else renderer.render(scene, camera);
+  const out = [], r4 = (x) => Math.round(x * 1e4) / 1e4;
+  markers.forEach((m) => { pv.copy(m.p); pv.project(camera); const vis = pv.z < 1 && Math.abs(pv.x) < 1.1 && Math.abs(pv.y) < 1.1; out.push(r4(pv.x * .5 + .5), r4(-pv.y * .5 + .5), vis ? 1 : 0); });
+  tags.forEach((t) => { pv.copy(t.p); pv.project(camera); const vis = pv.z < 1 && Math.abs(pv.x) < 1 && Math.abs(pv.y) < 1; out.push(r4(pv.x * .5 + .5), r4(-pv.y * .5 + .5), vis && !(PF.phone && (t.key === "from" || t.key === "af")) ? .9 : 0); });
+  return { canvas, labels: out };
+};
 // build once the browser is idle (while the visitor reads the first screens), or at once if they jump close
 function startBuild() { if (sc._init) return; sc._init = true; build(); if (built && !renderer.compileAsync) renderer.compile(scene, camera); else if (built) renderer.compileAsync(scene, camera); }
 const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1));
 // build while the visitor is not scrolling (it takes a moment), or at once if they come close
 let idleOk = false;
 addEventListener("load", () => setTimeout(() => idle(() => { idleOk = true; }, { timeout: 4000 }), 1200));
-PF.on("frame", () => { if (!built && (sc.dist < 1.3 || (idleOk && !PF.scrolling))) startBuild(); });
+PF.on("frame", () => { if (mode === "live" && !built && (sc.dist < 1.3 || (idleOk && !PF.scrolling))) startBuild(); });
 PF.on("model", frame);
-PF.on("resize", (changed) => { if (!built) return; if (changed) setupComposer(); resize(); });
+PF.on("resize", (changed) => { box = null; if (!built || mode !== "live") return; if (changed) setupComposer(); resize(); });

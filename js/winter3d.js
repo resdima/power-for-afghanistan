@@ -16,7 +16,7 @@ const U = {
   time: { value: 0 }, freeze: { value: 0 }, grey: { value: 0 }, phase: { value: 0 }, dim: { value: 0 },
   fogC: { value: FOG }, fogD: { value: FOGD }, cam: { value: new THREE.Vector3() }, pr: { value: 1 }
 };
-let renderer, scene, camera, composer, built = false, quality = 1, slow = 0, cvW = 1, cvH = 1, shown = false;
+let snowPts = null, renderer, scene, camera, composer, built = false, quality = 1, slow = 0, cvW = 1, cvH = 1, shown = false;
 const rnd = (function (a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; })(7);
 
 // fog + noise snippets shared by the custom shaders
@@ -28,7 +28,7 @@ const WVS = "varying vec2 vUv; varying vec3 vW; void main(){ vUv=uv; vW=(modelMa
 
 /* ---------------- renderer ---------------- */
 function initGL() {
-  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" }); }
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance", preserveDrawingBuffer: !!PF.CAP }); }
   catch (e) { return false; }
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.8;
   renderer.setClearColor(0x05070c, 1);
@@ -259,7 +259,7 @@ function snowfall() {
       " vA=step(aS,.45+.55*uFreeze)*smoothstep(1.,6.,d)*(1.-smoothstep(50.,75.,d))*(.45+.55*aS);" +
       " gl_PointSize=uPR*(1.2+aS*2.2)*(90./d); gl_Position=projectionMatrix*mv; }",
     fragmentShader: "varying float vA; void main(){ float d=length(gl_PointCoord-.5); gl_FragColor=vec4(vec3(.9,.94,1.), smoothstep(.5,.1,d)*vA*.85); }" });
-  const pts = new THREE.Points(g, m); pts.frustumCulled = false; scene.add(pts);
+  const pts = snowPts = new THREE.Points(g, m); pts.frustumCulled = false; scene.add(pts);
 }
 
 /* ---------------- camera path ---------------- */
@@ -288,7 +288,7 @@ function finish() {
 let mx = 0, my = 0;
 addEventListener("pointermove", (e) => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; }, { passive: true });
 function frame(s, dt) {
-  if (!built) return;
+  if (!built || mode !== "live" || PF.CAP) return;
   const p = s.p, ds = Math.min(50, dt) / 1000;
   U.time.value += PF.RM ? 0 : ds;
   U.freeze.value = smooth((p - .18) / .5);
@@ -303,14 +303,51 @@ function frame(s, dt) {
   U.cam.value.copy(camera.position);
   damLight.intensity = 60 * (1 - U.dim.value * .3);
   if (composer) composer.render(); else renderer.render(scene, camera);
-  if (!shown) { shown = true; sc.el.classList.add("w3d-on"); const lb = frameEl.querySelector(".ai"); if (lb) lb.textContent = PF.T ? "3D-иллюстрация, не в масштабе" : "3D illustration, not to scale"; }
+  if (!shown) { shown = true; sc.el.classList.add("w3d-on"); label(); }
   // adaptive quality: slow device → lower resolution, then drop bloom
   if (dt > 30) slow++; else if (slow > 0) slow -= .5;
-  if (slow > 50) { slow = 0; if (quality > .7) { quality = .7; resize(); } else if (composer) composer = null; }
+  if (slow > 50) { slow = 0; if (quality > .7) { quality = .7; resize(); } else if (!PF.CAP) toFrames(); }
 }
+function label() { const lb = frameEl.querySelector(".ai"); if (lb) lb.textContent = PF.T ? "3D-иллюстрация, не в масштабе" : "3D illustration, not to scale"; }
+
+/* ---------------- pre-rendered frames: phones (and computers that are too slow for live 3D) ----------------
+   The same valley, rendered once into 120 pictures; scrolling moves through them. The light snow stays live (2D). */
+const NF = 120;
+let mode = PF.CAP || !(PF.phone || /[?&]frames/.test(location.search)) ? "live" : "frames";
+function toFrames() {
+  mode = "frames"; tasks.length = 0;
+  if (renderer) { renderer.dispose(); if (renderer.forceContextLoss) renderer.forceContextLoss(); renderer = null; }
+  canvas.style.display = "none"; sc.el.classList.remove("w3d-on");
+  const cv = document.createElement("canvas"); cv.className = "seq"; cv.setAttribute("aria-hidden", "true");
+  cv.dataset.seq = "winter"; cv.dataset.from = 0; cv.dataset.to = NF - 1; cv.dataset.tiers = "ms";
+  frameEl.insertBefore(cv, canvas);
+  PF.addSeq(sc, cv); label();
+}
+if (mode === "frames") toFrames();
+PF.on("winter", () => { if (mode === "frames" && sc.seq && sc.seq.drawn >= 0 && !sc.el.classList.contains("wseq")) sc.el.classList.add("wseq"); });
+
+/* capture tool (local only, ?capture): render frame i of n at exactly w x h pixels */
+let capPhase = 0;
+if (PF.CAP) PF.capWinter = (i, n, w, h) => {
+  if (!built) return null;
+  const p = i / (n - 1), T = 40;
+  renderer.setPixelRatio(1); renderer.setSize(w, h, false); U.pr.value = w / (PF.phone ? 390 : 1440);
+  camera.aspect = w / h; camera.fov = PF.phone ? 50 : 36;
+  if (PF.phone) camera.clearViewOffset(); else camera.setViewOffset(w * 1.3, h, 0, 0, w, h);
+  camera.updateProjectionMatrix();
+  if (i === 0) capPhase = 0;
+  U.time.value = p * T;
+  U.freeze.value = smooth((p - .18) / .5); U.grey.value = smooth((p - .3) / .45); U.dim.value = smooth((p - .45) / .45);
+  capPhase += (T / (n - 1)) * (1.5 - U.grey.value * 1.1); U.phase.value = capPhase;
+  if (snowPts) snowPts.visible = false;
+  cameraAt(p); camera.position.copy(camP); camera.lookAt(camT); U.cam.value.copy(camera.position);
+  damLight.intensity = 60 * (1 - U.dim.value * .3);
+  renderer.render(scene, camera);
+  return canvas;
+};
 function startBuild() { if (sc._w3d) return; sc._w3d = true; build(); }
 const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1));
-addEventListener("load", () => setTimeout(() => idle(startBuild, { timeout: 6000 }), 4500));
-PF.on("frame", () => { if (!built && sc.dist < 1.6) startBuild(); if (tasks.length && (sc.dist < 1 || !PF.scrolling)) tasks.shift()(); });
+addEventListener("load", () => setTimeout(() => idle(() => { if (mode === "live") startBuild(); }, { timeout: 6000 }), 4500));
+PF.on("frame", () => { if (mode !== "live") return; if (!built && sc.dist < 1.6) startBuild(); if (tasks.length && (sc.dist < 1 || !PF.scrolling)) tasks.shift()(); });
 PF.on("winter", frame);
-PF.on("resize", (changed) => { if (!built) return; if (changed) setupComposer(); resize(); });
+PF.on("resize", (changed) => { if (!built || mode !== "live") return; if (changed) setupComposer(); resize(); });

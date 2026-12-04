@@ -39,7 +39,7 @@ var glow = document.createElement("canvas"); glow.width = glow.height = 32;
 function bbox() { return PF.phone ? [[58, 31.2], [72.5, 43.2]] : [[52.5, 30], [76, 45]]; }
 function layer() { var c = document.createElement("canvas"); c.width = W; c.height = H; return c; }
 
-var tasks = [], VC = {}, countries = null;
+var tasks = [], VC = window.PF_VC || {}, countries = null; PF._vc = VC;
 function build() {
   if (!world) return;
   ready = false; tasks = [];

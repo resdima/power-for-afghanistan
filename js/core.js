@@ -64,10 +64,13 @@ PF.ext = null;
   setTimeout(function () { set("webp"); }, 2500);
   img.src = "seq/hero/" + t + "/001.avif";
 })();
+PF.CAP = /[?&]capture/.test(location.search);   // local tool: render the 3D scenes into frames
+// a 3D scene can hand over to pre-rendered frames later (phones, slow computers)
+PF.addSeq = function (sc, cv) { sc.seq = new Seq(cv); sc.seq.dist = sc.dist == null ? 99 : sc.dist; Loader.pump(); return sc.seq; };
 function Seq(cv) {
   this.cv = cv; this.ctx = cv.getContext("2d", { alpha: false });
   this.name = cv.dataset.seq; this.from = +(cv.dataset.from || 0); this.to = +(cv.dataset.to || 95);
-  this.tier = tier(); this.drawn = -1; this.w = 0; this.h = 0; this.dist = 99;
+  this.tiers = cv.dataset.tiers || ""; this.tier = this.pick(); this.drawn = -1; this.w = 0; this.h = 0; this.dist = 99;
   var a = [], seen = {}, self = this;
   function push(i) { if (i >= self.from && i <= self.to && !seen[i]) { seen[i] = 1; a.push(i); } }
   push(this.from); push(this.to);
@@ -77,6 +80,8 @@ function Seq(cv) {
   cv.parentNode.insertBefore(am, cv); this.amb = am.getContext("2d");
   seqs.push(this);
 }
+// some films exist only in a few sizes (data-tiers="ms"): big screens then use the 1920 set
+Seq.prototype.pick = function () { var t = tier(); return !this.tiers || this.tiers.indexOf(t) >= 0 ? t : (this.tiers.indexOf("s") >= 0 ? "s" : this.tiers[0]); };
 Seq.prototype.url = function (i) { return "seq/" + this.name + "/" + this.tier + "/" + ("00" + (i + 1)).slice(-3) + "." + PF.ext; };
 Seq.prototype.nearest = function (i) {
   for (var d = 0; d <= this.to - this.from; d++) {
@@ -413,7 +418,7 @@ addEventListener("resize", function () {
     if (PF.touch && innerWidth === lastRW) { measure(); return; }
     lastRW = innerWidth;
     var wasPhone = PF.phone; measure(); sizeWire();
-    PF.scenes.forEach(function (sc) { if (sc.seq) { var t = tier(); if (t !== sc.seq.tier) { sc.seq.tier = t; sc.seq.ptr = 0; } sc.seq.drawn = -1; } });
+    PF.scenes.forEach(function (sc) { if (sc.seq) { var t = sc.seq.pick(); if (t !== sc.seq.tier) { sc.seq.tier = t; sc.seq.ptr = 0; } sc.seq.drawn = -1; } });
     var hs = PF.hooks.resize; if (hs) hs.forEach(function (f) { f(wasPhone !== PF.phone); });
   }, 120);
 });
