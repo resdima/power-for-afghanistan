@@ -39,14 +39,17 @@ var glow = document.createElement("canvas"); glow.width = glow.height = 32;
 function bbox() { return PF.phone ? [[58, 31.2], [72.5, 43.2]] : [[52.5, 30], [76, 45]]; }
 function layer() { var c = document.createElement("canvas"); c.width = W; c.height = H; return c; }
 
+var tasks = [], VC = {}, countries = null;
 function build() {
   if (!world) return;
+  ready = false; tasks = [];
   var r = cv.getBoundingClientRect(); D = Math.min(devicePixelRatio || 1, 2);
   W = cv.width = Math.max(1, Math.round(r.width * D)); H = cv.height = Math.max(1, Math.round(r.height * D));
   var b = bbox(), pad = (PF.phone ? 12 : 50) * D, bottom = PF.phone ? H * .66 : H - pad;
   var padL = PF.phone ? pad : W * .16;
   proj = d3.geoMercator().fitExtent([[padL, pad + (PF.phone ? 56 : 30) * D], [W - pad, bottom]], { type: "MultiPoint", coordinates: [b[0], b[1], [b[0][0], b[1][1]], [b[1][0], b[0][1]]] });
-  var countries = topojson.feature(world, world.objects.countries).features;
+  if (!countries) countries = topojson.feature(world, world.objects.countries).features;
+  tasks.push(function () {
   // base land
   var base = layers.base = layer(), g = base.getContext("2d"); geoPath = d3.geoPath(proj, g);
   countries.forEach(function (f) {
@@ -63,21 +66,29 @@ function build() {
   gr.beginPath(); rp(river); gr.lineCap = "round"; gr.lineJoin = "round";
   gr.strokeStyle = "rgba(44,95,160,.35)"; gr.lineWidth = 9 * D; gr.stroke();
   gr.strokeStyle = "#4a86d0"; gr.lineWidth = 2 * D; gr.stroke();
+  });
   // lights per group
   lightPts = [];
-  ["ca", "tj", "ot", "af"].forEach(function (grp) {
+  ["ca", "tj", "ot", "af"].forEach(function (grp) { tasks.push(function () {
     var L = layers[grp] = layer(), gl = L.getContext("2d"); gl.globalCompositeOperation = "lighter"; seed = grp.length * 977 + 13;
     // villages: faint scattered lights inside the country shapes
     var vb = bbox(), want = { ca: [ID.UZ, ID.TM, ID.KZ, ID.KG], tj: [ID.TJ], ot: [ID.IR, ID.PK], af: [ID.AF] }[grp];
     var feats = countries.filter(function (f) { return want.indexOf(f.id) >= 0; }), tries = { ca: 2600, tj: 700, ot: 900, af: 900 }[grp];
-    for (var v = 0; v < tries; v++) {
-      var lo = vb[0][0] + rnd() * (vb[1][0] - vb[0][0]), la = vb[0][1] + rnd() * (vb[1][1] - vb[0][1]);
-      for (var fi = 0; fi < feats.length; fi++) if (d3.geoContains(feats[fi], [lo, la])) {
-        if (grp === "af" && rnd() > .25) break;
-        var pp = proj([lo, la]), ss = (2 + rnd() * 2.6) * D;
-        gl.globalAlpha = grp === "af" ? .22 : grp === "ot" ? .16 : .3 + rnd() * .2; gl.drawImage(glow, pp[0] - ss / 2, pp[1] - ss / 2, ss, ss); break;
+    var vc = VC[grp + PF.phone];
+    if (!vc) {
+      vc = { pts: [] }; var paths = feats.map(function (ft) { var p2 = new Path2D(); d3.geoPath(proj, p2)(ft); return p2; });
+      for (var v = 0; v < tries; v++) {
+        var lo = vb[0][0] + rnd() * (vb[1][0] - vb[0][0]), la = vb[0][1] + rnd() * (vb[1][1] - vb[0][1]);
+        var pq = proj([lo, la]);
+        for (var fi = 0; fi < feats.length; fi++) if (gl.isPointInPath(paths[fi], pq[0], pq[1])) {
+          if (grp === "af" && rnd() > .25) break;
+          var sr = 2 + rnd() * 2.6;
+          vc.pts.push([lo, la, sr, grp === "af" ? .22 : grp === "ot" ? .16 : .3 + rnd() * .2]); break;
+        }
       }
-    }
+      vc.seed = seed; VC[grp + PF.phone] = vc;
+    } else seed = vc.seed;
+    vc.pts.forEach(function (q) { var pp = proj([q[0], q[1]]), ss = q[2] * D; gl.globalAlpha = q[3]; gl.drawImage(glow, pp[0] - ss / 2, pp[1] - ss / 2, ss, ss); });
     CITIES.forEach(function (c) {
       if (c[3] !== grp) return;
       var hp = proj([c[0], c[1]]), hs = (30 + c[2] * 110) * D;
@@ -91,26 +102,30 @@ function build() {
         if ((grp === "ca" || grp === "tj") && core && pt[0] > 0 && pt[0] < W && pt[1] > 0 && pt[1] < H) lightPts.push([pt[0], pt[1]]);
       }
     });
-  });
+  }); });
+  tasks.push(function () {
   LN.forEach(function (l) {
     var A = proj(l.a), B = proj(l.b), mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2, dx = B[0] - A[0], dy = B[1] - A[1];
     l.A = A; l.B = B; l.c = [mx - dy * .18, my + dx * .18];
   });
-  ready = true;
   buildNumerals();
+  ready = true;
+  });
 }
+function pumpTasks() { if (tasks.length) tasks.shift()(); }
 
 /* ---- idea 3: each step's number is assembled from the region's city lights, and flies back when you move on ---- */
 function numeralPoints(str) {
-  var c = document.createElement("canvas"); c.width = W; c.height = H;
-  var g = c.getContext("2d"), fs = Math.round(H * (PF.phone ? .15 : .15)), at = proj(PF.phone ? [66.2, 34.6] : [65.4, 32.2]);
+  var step = Math.max(3, Math.round((PF.phone ? 3.4 : 4.2) * D));
+  var c = document.createElement("canvas"); c.width = Math.ceil(W / step); c.height = Math.ceil(H / step);
+  var g = c.getContext("2d"); g.scale(1 / step, 1 / step); var fs = Math.round(H * (PF.phone ? .15 : .15)), at = proj(PF.phone ? [66.2, 34.6] : [65.4, 32.2]);
   g.font = "700 " + fs + "px Unbounded, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#fff";
   var tw = g.measureText(str).width;
   if (tw > W * .76) { fs = Math.floor(fs * W * .76 / tw); g.font = "700 " + fs + "px Unbounded, sans-serif"; tw = g.measureText(str).width; }   // always fits the screen
   var x = clamp(at[0], tw / 2 + 12 * D, W - tw / 2 - 12 * D), y = clamp(at[1], fs * .6, (PF.phone ? H * .62 : H) - fs * .7);
   g.fillText(str, x, y);
-  var data = g.getImageData(0, 0, W, H).data, step = Math.max(3, Math.round((PF.phone ? 3.4 : 4.2) * D)), out = [];
-  for (var yy = 0; yy < H; yy += step) for (var xx = 0; xx < W; xx += step) if (data[(yy * W + xx) * 4 + 3] > 140) out.push([xx, yy]);
+  var cw = c.width, ch = c.height, data = g.getImageData(0, 0, cw, ch).data, out = [];
+  for (var yy = 0; yy < ch; yy++) for (var xx = 0; xx < cw; xx++) if (data[(yy * cw + xx) * 4 + 3] > 140) out.push([xx * step, yy * step]);
   for (var i = out.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)), t = out[i]; out[i] = out[j]; out[j] = t; }
   return out;
 }
@@ -212,9 +227,13 @@ function draw(p, dt) {
 }
 
 PF.on("map", function (s, dt) { draw(s.p, dt); });
+var started = false;
+function start() { if (started || !world) return; started = true; build(); }
+PF.on("frame", function () { if (!started && world && sc.dist < 1.2) start(); if (tasks.length && (sc.dist < 1.2 || !PF.scrolling)) pumpTasks(); });
 if (document.fonts) document.fonts.ready.then(function () { if (ready) buildNumerals(); });
-PF.on("resize", function () { if (world) build(); });
+var lastW = innerWidth;
+PF.on("resize", function () { if (!started || innerWidth === lastW && PF.touch) return; lastW = innerWidth; build(); });
 fetch("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json").then(function (r) { return r.json(); }).then(function (j) {
-  world = j; build();
+  world = j; (window.requestIdleCallback || setTimeout)(start, { timeout: 5000 });
 }).catch(function () { document.querySelector(".map .frame").style.background = "radial-gradient(60% 60% at 60% 45%,#0c1220,#030405)"; });
 })();

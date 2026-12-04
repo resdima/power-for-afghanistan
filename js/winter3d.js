@@ -73,7 +73,7 @@ function heightAt(x, z) {
   return y;
 }
 function terrain() {
-  const sx = PF.phone ? 170 : 280, sz = PF.phone ? 120 : 200;
+  const sx = PF.phone ? 150 : 230, sz = PF.phone ? 105 : 160;
   const g = new THREE.PlaneGeometry(900, 640, sx, sz); g.rotateX(-Math.PI / 2); g.translate(-20, 0, 40);
   const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) p.setY(i, heightAt(p.getX(i), p.getZ(i)));
@@ -272,14 +272,18 @@ function cameraAt(p) {
 }
 
 /* ---------------- build + loop ---------------- */
+// built in small pieces, one per frame, so scrolling never freezes
+const tasks = [];
 function build() {
-  if (!initGL()) return;
-  terrain(); sky(); river(); dam(); line(); village(); snowfall();
+  tasks.push(() => { if (!initGL()) { tasks.length = 0; return; } terrain(); }, () => { sky(); river(); dam(); }, line, () => { village(); snowfall(); }, finish);
+}
+function finish() {
   // custom shaders are written in display colours: convert them, so they look the same with or without bloom
   scene.traverse((o) => { const m = o.material; if (!m || !m.isShaderMaterial || m._cs) return; m._cs = true; const f = m.fragmentShader, i = f.lastIndexOf("}"); m.fragmentShader = f.slice(0, i) + "gl_FragColor.rgb=pow(max(gl_FragColor.rgb,0.),vec3(2.2));\n#include <colorspace_fragment>\n}"; });
   setupComposer(); resize();
-  built = true;
-  renderer.compile(scene, camera);
+  // shaders compile in the background where the browser supports it
+  const done = () => { built = true; };
+  if (renderer.compileAsync) renderer.compileAsync(scene, camera).then(done, done); else { renderer.compile(scene, camera); done(); }
 }
 let mx = 0, my = 0;
 addEventListener("pointermove", (e) => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; }, { passive: true });
@@ -307,6 +311,6 @@ function frame(s, dt) {
 function startBuild() { if (sc._w3d) return; sc._w3d = true; build(); }
 const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1));
 addEventListener("load", () => setTimeout(() => idle(startBuild, { timeout: 6000 }), 4500));
-PF.on("frame", () => { if (!built && sc.dist < 1.6) startBuild(); });
+PF.on("frame", () => { if (!built && sc.dist < 1.6) startBuild(); if (tasks.length && (sc.dist < 1 || !PF.scrolling)) tasks.shift()(); });
 PF.on("winter", frame);
 PF.on("resize", (changed) => { if (!built) return; if (changed) setupComposer(); resize(); });

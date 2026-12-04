@@ -405,14 +405,20 @@ function frame(now) {
   bar.style.transform = "scaleX(" + (scrollY / Math.max(1, d.scrollHeight - vh)).toFixed(4) + ")";
   Loader.pump();
 }
-var rT;
+var rT, lastRW = innerWidth;
 addEventListener("resize", function () {
   clearTimeout(rT);
   rT = setTimeout(function () {
+    // phone address bar: only the height moved; canvases are sized in svh, so skip the costly rebuilds
+    if (PF.touch && innerWidth === lastRW) { measure(); return; }
+    lastRW = innerWidth;
     var wasPhone = PF.phone; measure(); sizeWire();
     PF.scenes.forEach(function (sc) { if (sc.seq) { var t = tier(); if (t !== sc.seq.tier) { sc.seq.tier = t; sc.seq.ptr = 0; } sc.seq.drawn = -1; } });
     var hs = PF.hooks.resize; if (hs) hs.forEach(function (f) { f(wasPhone !== PF.phone); });
   }, 120);
 });
+// touch screens: the address bar changes the height while scrolling; that is not a real resize
+PF.touch = matchMedia("(pointer: coarse)").matches;
+PF.scrolling = false; var sT; addEventListener("scroll", function () { PF.scrolling = true; clearTimeout(sT); sT = setTimeout(function () { PF.scrolling = false; }, 220); }, { passive: true });
 PF.start = function () { requestAnimationFrame(frame); };
 })();

@@ -485,9 +485,11 @@ function frame(s, dt) {
   }
 }
 // build once the browser is idle (while the visitor reads the first screens), or at once if they jump close
-function startBuild() { if (sc._init) return; sc._init = true; build(); if (built) renderer.compile(scene, camera); }
+function startBuild() { if (sc._init) return; sc._init = true; build(); if (built && !renderer.compileAsync) renderer.compile(scene, camera); else if (built) renderer.compileAsync(scene, camera); }
 const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1));
-addEventListener("load", () => setTimeout(() => idle(startBuild, { timeout: 4000 }), 1200));
-PF.on("frame", () => { if (!built && sc.dist < 1.3) startBuild(); });
+// build while the visitor is not scrolling (it takes a moment), or at once if they come close
+let idleOk = false;
+addEventListener("load", () => setTimeout(() => idle(() => { idleOk = true; }, { timeout: 4000 }), 1200));
+PF.on("frame", () => { if (!built && (sc.dist < 1.3 || (idleOk && !PF.scrolling))) startBuild(); });
 PF.on("model", frame);
 PF.on("resize", (changed) => { if (!built) return; if (changed) setupComposer(); resize(); });
