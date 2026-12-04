@@ -16,6 +16,8 @@ const COUNTRY = [
   { from: "Tajikistan", st: "Sangtuda hydropower plant", to: "Kunduz", river: "Panj (Amu Darya)", kind: "hydro" },
   { from: "Turkmenistan", st: "Mary power plant", to: "Herat", river: null, kind: "gas" }];
 let cur = 0;
+const TM = window.PF_T ? window.PF_T.model : null;
+if (TM) COUNTRY.forEach((C, i) => { Object.assign(C, TM.country[i]); });
 
 /* ---------------- copy: three chapters in a row (idea 4), one per line, 6 steps each ---------------- */
 const msteps = document.getElementById("msteps"), SPC = 6;
@@ -23,7 +25,7 @@ function renderCopy() {
   let h = "";
   LINES.forEach((L, c) => {
     const C = COUNTRY[c];
-    h += '<article class="step"><p class="kick">Line 0' + (c + 1) + ' of 03 · ' + C.from + '</p><h2 class="disp">' + L.t + '</h2><p class="mnote" style="margin-top:14px"><span class="lg">From ' + C.st + ' to ' + C.to + '. The five questions stand along the line itself. Grey is not red: every gap becomes a dated question to the office that knows.</span><span class="sh">Five questions stand along the line. Grey is not red.</span></p></article>';
+    h += '<article class="step"><p class="kick">' + (TM ? TM.line : "Line") + ' 0' + (c + 1) + ' ' + (TM ? TM.of : "of") + ' 03 · ' + C.from + '</p><h2 class="disp">' + L.t + '</h2><p class="mnote" style="margin-top:14px"><span class="lg">' + (TM ? TM.intro(C) : 'From ' + C.st + ' to ' + C.to + '. The five questions stand along the line itself. Grey is not red: every gap becomes a dated question to the office that knows.') + '</span><span class="sh">' + (TM ? TM.introSh : 'Five questions stand along the line. Grey is not red.') + '</span></p></article>';
     L.st.forEach((s, i) => {
       h += '<article class="step" style="--c:' + D.C[s] + '"><div class="mrow"><span class="ml">' + "ABCDE"[i] + '</span><div><p class="mq">' + D.QN[i] + '</p><p class="mst">' + D.N[s] + '</p><p class="mnote">' + L.n[i] + "</p></div></div></article>";
     });
@@ -368,7 +370,7 @@ function applyCountry() {
   groups.sub.visible = C.kind === "sub"; groups.hydro.visible = C.kind === "hydro"; groups.gas.visible = C.kind === "gas";
   groups.river.visible = !!C.river; groups.border.visible = !C.river;
   markers.forEach((m, i) => { const col = HEX[L.st[i]]; m.bm.uniforms.uCol.value.setHex(col); m.rm.color.setHex(col); m.tag.style.setProperty("--c", D.C[L.st[i]]); });
-  tags.forEach((t) => { t.el.textContent = { st: C.st, to: C.to + " substation", river: C.river || "Border", from: C.from, af: "Afghanistan" }[t.key]; });
+  tags.forEach((t) => { t.el.textContent = { st: C.st, to: TM ? TM.sub + " " + C.to : C.to + " substation", river: C.river || (TM ? TM.border : "Border"), from: C.from, af: TM ? TM.af : "Afghanistan" }[t.key]; });
   props.forEach((pr, i) => pr.mats.forEach((m) => m.color.setHex(HEX[L.st[i]])));
 }
 
@@ -482,7 +484,7 @@ function frame(s, dt) {
   const dB = Math.min(Math.abs(P - 1), Math.abs(P - 2)), fade = PF.RM ? 0 : 1 - smooth(dB / .09);
   fadeEl.style.opacity = fade.toFixed(3);
   const ci = Math.min(2, Math.round(P)), title = smooth((.08 - dB) / .04);
-  if (chapEl._c !== ci) { chapEl._c = ci; chapEl.innerHTML = "<small>Line 0" + (ci + 1) + " of 03</small><b>" + LINES[ci].t + "</b><span>" + COUNTRY[ci].from + " → Afghanistan</span>"; }
+  if (chapEl._c !== ci) { chapEl._c = ci; chapEl.innerHTML = "<small>" + (TM ? TM.line : "Line") + " 0" + (ci + 1) + " " + (TM ? TM.of : "of") + " 03</small><b>" + LINES[ci].t + "</b><span>" + COUNTRY[ci].from + (TM ? " " + TM.toAf : " → Afghanistan") + "</span>"; }
   chapEl.style.opacity = (ci > 0 && !PF.RM ? title : 0).toFixed(3);
   U.time.value += PF.RM ? 0 : dt / 1000;
   U.charge.value = clamp(p * 1.25 - .05, 0, 1);

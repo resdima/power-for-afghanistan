@@ -16,20 +16,75 @@ var LINES = PF.LINES = [
     n: ["Sells mostly in summer; no monthly numbers", "Power flowed in 2025; line limits not checked", "Trade exists; contract details not checked", "Payment terms are not public", "No list of problems"] },
   { t: "Mary → Herat", r: "Turkmenistan → Afghanistan · TAP", st: ["nd", "no", "part", "nd", "nd"],
     n: ["No public export volumes", "No finish date; TAP not built yet", "Roadmap and talks; no contract seen", "Payment terms are not public", "No list of problems"] }];
+// Russian page: same statuses and sources, translated words
+var TT = window.PF_T;
+if (TT) { N = TT.N; QS = TT.QS; Q = TT.Q; QN = TT.QN; LINES.forEach(function (L, i) { L.t = TT.LINES[i].t; L.r = TT.LINES[i].r; L.n = TT.LINES[i].n; }); }
 PF.DATA = { C: C, N: N, QS: QS, Q: Q, QN: QN };
+// evidence behind every cell, from the paper: §7.1 (Uzbek line), §7.2 (Tajik line), §3.5 (TAP)
+var EV = PF.EV = [
+  { sec: "§7.1", c: [
+    ["Uzbekistan is the current supplier, but no monthly firm export surplus for this new corridor was provided.", "A 12-month verified balance.", "[6, 7]"],
+    ["A 500 kV line is planned and under construction. Completion was announced for Q1 2027 and later reported for August 2027; the ADB grant was 91% contracted with no disbursements (10 August 2026). No commissioning certificate or certified transfer capability was reviewed.", "Engineering acceptance and available transfer capacity.", "[24, 43, 44, 45]"],
+    ["The 2017 agreement creates a working group (Art. 3) and leaves tariff and volume to separate agreements (Art. 9). A 10-year supply contract dates from 2019; a 2026 supply agreement was announced in November 2025.", "Verify the current parties, scope and approval clauses.", "[5, 6, 46]"],
+    ["Uzbekistan's Minister of Energy said in October 2025 that payments arrive on time. OFAC General License 20 may authorise some transactions with DABS, with exclusions. Settlement terms for new volumes and a fallback channel were not reviewed.", "Bank and sanctions review for new volumes, and a fallback channel.", "[47, 48, 12]"],
+    ["Public reports describe implementation meetings, but there is no verified, up-to-date list of open commitments and their owners.", "A source-based register, confirmed by the parties.", "[6]"]] },
+  { sec: "§7.2", c: [
+    ["There is no monthly firm-balance evidence. More than 90% of Tajikistan's 2025 exports took place in April–September.", "A monthly firm balance, especially for winter.", "[8]"],
+    ["Actual transfers to Afghanistan in 2025 are documented, but forward transfer limits are not certified.", "Certified forward transfer limits.", "[8, 9]"],
+    ["Trade relationships are documented, but the current contract clauses were not reviewed.", "Review of the current contract clauses.", ""],
+    ["Settlement conditions are not publicly established.", "Published or verified settlement terms.", ""],
+    ["A document trace could be prepared, but there is no independently verified live issues log.", "An issues log kept by the parties.", ""]] },
+  { sec: "§3.5", c: [
+    ["No official export volumes are published.", "Published or shared export volumes.", ""],
+    ["No completion date or commissioning record has been published for the TAP line.", "A completion date and a commissioning record.", "[49, 51]"],
+    ["A roadmap (January 2025) and technical talks on a 500 kV line (September 2026) are documented; operative contracts were not reviewed.", "The operative contracts.", "[50, 49, 51]"],
+    ["No settlement terms are published.", "Published or verified settlement terms.", ""],
+    ["There is not enough data on who follows the open problems.", "An issues register.", ""]] }];
 
 /* ---------- card: board (desktop) and swipe cards (phone/tablet) ---------- */
-$("#board").innerHTML = '<div class="h" role="columnheader">Five questions<span>A to E, from power to follow-up</span></div>' +
+$("#board").innerHTML = '<div class="h" role="columnheader">' + (TT ? TT.board.five : "Five questions") + '<span>' + (TT ? TT.board.az : "A to E, from power to follow-up") + '</span></div>' +
   LINES.map(function (L) { return '<div class="h" role="columnheader">' + L.t + '<span>' + L.r + '</span></div>'; }).join("") +
   QN.map(function (q, i) {
     return '<div class="qh" role="rowheader">' + "ABCDE"[i] + " · " + Q[i] + "<span>" + q + "</span></div>" +
-      LINES.map(function (L) { var s = L.st[i]; return '<div class="c" role="cell" data-r="' + i + '" style="--c:' + C[s] + '"><i></i><b>' + N[s] + "</b><span>" + L.n[i] + "</span></div>"; }).join("");
+      LINES.map(function (L) { var s = L.st[i]; return '<div class="c" role="cell" data-r="' + i + '" data-l="' + LINES.indexOf(L) + '" tabindex="0" style="--c:' + C[s] + '"><i></i><b>' + N[s] + "</b><span>" + L.n[i] + '</span><em class="more">' + (PF.T ? PF.T.ev : "Evidence") + " →</em></div>"; }).join("");
   }).join("");
 $("#cards").innerHTML = LINES.map(function (L) {
   return '<div class="cd"><h3>' + L.t + '</h3><div class="r">' + L.r + "</div>" + L.st.map(function (s, i) {
-    return '<div class="q" style="--c:' + C[s] + '"><i></i><b>' + "ABCDE"[i] + " · " + Q[i] + " " + N[s] + "</b><span>" + L.n[i] + "</span></div>";
+    return '<div class="q" tabindex="0" data-r="' + i + '" data-l="' + LINES.indexOf(L) + '" style="--c:' + C[s] + '"><i></i><b>' + "ABCDE"[i] + " · " + Q[i] + " " + N[s] + "</b><span>" + L.n[i] + "</span></div>";
   }).join("") + "</div>";
 }).join("");
+// evidence panel: what the documents show, what is still needed, and the sources
+var ev = document.getElementById("ev"), evLast = null;
+function openEv(li, qi) {
+  var L = LINES[li], s = L.st[qi], E = EV[li].c[qi];
+  if (TT) E = [TT.EV[li][qi][0], TT.EV[li][qi][1], E[2]];
+  ev.querySelector(".ev-line").textContent = L.t + " · " + L.r;
+  ev.querySelector(".ev-q").textContent = "ABCDE"[qi] + " · " + QN[qi];
+  var st = ev.querySelector(".ev-st"); st.textContent = N[s]; st.style.setProperty("--c", C[s]);
+  ev.querySelector(".ev-what").textContent = E[0];
+  ev.querySelector(".ev-need").textContent = E[1];
+  var src = ev.querySelector(".ev-src"); src.innerHTML = "";
+  (E[2] ? E[2].replace(/[\[\]\s]/g, "").split(",") : []).forEach(function (k) {
+    var r = (window.PF_REFS || {})[k]; if (!r) return;
+    var item = document.createElement("li"), b = document.createElement("b"); b.textContent = "[" + k + "] "; item.appendChild(b);
+    item.appendChild(document.createTextNode(r.text + " "));
+    if (r.url) { var a = document.createElement("a"); a.href = r.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = "link"; item.appendChild(a); }
+    src.appendChild(item);
+  });
+  var sec = document.createElement("li"); sec.className = "ev-sec"; sec.textContent = (PF.T ? PF.T.assess : "Assessment: research paper") + " " + EV[li].sec; src.appendChild(sec);
+  evLast = document.activeElement; ev.hidden = false;
+  requestAnimationFrame(function () { ev.classList.add("open"); ev.querySelector(".ev-close").focus(); });
+}
+function closeEv() { ev.classList.remove("open"); setTimeout(function () { ev.hidden = true; }, 250); if (evLast && evLast.focus) evLast.focus(); }
+document.addEventListener("click", function (e) {
+  var c = e.target.closest && e.target.closest("#board .c, #cards .q"); if (c) { openEv(+c.dataset.l, +c.dataset.r); return; }
+  if (!ev.hidden && (e.target === ev || (e.target.closest && e.target.closest(".ev-close")))) closeEv();
+});
+document.addEventListener("keydown", function (e) {
+  if (!ev.hidden && e.key === "Escape") { closeEv(); return; }
+  var c = e.target.closest && e.target.closest("#board .c, #cards .q");
+  if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.stopPropagation(); openEv(+c.dataset.l, +c.dataset.r); }
+}, true);
 // cells light row by row as the board scrolls through the screen
 var cells = $$("#board .c");
 PF.on("frame", function () {
@@ -106,8 +161,8 @@ PF.on("winter", function (sc, dt) {
 
 /* ---------- clock: working days count up, the question climbs ---------- */
 var dayEl = $("#day"), qtok = $("#qtok"), ladder = $$("#ladder li"), lastLv = -1, lastDay = -1;
-var MSG = ["", "“Current construction schedule, and why did completion move from Q1 2027 to August 2027?” sent to the Ministry of Energy of Uzbekistan.", "No reply in 7 working days: a reminder goes to the same office.", "No reply after 14 days: the working group discusses the entry.", "Open after 30 days: it goes on the energy ministers’ agenda (L2)."];
-var ANS = "<b>For example:</b> if the ministry sends a confirmed schedule within 14 days, the entry closes. Check B stays Not ready (the line is still being built) but now has a confirmed date. Entries still open after 30 days, such as winter export volumes and the ADB grant, go to the ministers before the next season.";
+var MSG = TT ? TT.clock.msg : ["", "“Current construction schedule, and why did completion move from Q1 2027 to August 2027?” sent to the Ministry of Energy of Uzbekistan.", "No reply in 7 working days: a reminder goes to the same office.", "No reply after 14 days: the working group discusses the entry.", "Open after 30 days: it goes on the energy ministers’ agenda (L2)."];
+var ANS = TT ? TT.clock.ans : "<b>For example:</b> if the ministry sends a confirmed schedule within 14 days, the entry closes. Check B stays Not ready (the line is still being built) but now has a confirmed date. Entries still open after 30 days, such as winter export volumes and the ADB grant, go to the ministers before the next season.";
 PF.on("clock", function (sc) {
   var c = clamp((sc.p - .03) / .88, 0, 1), day = Math.round(c * 30), lv = day >= 30 ? 4 : day >= 14 ? 3 : day >= 7 ? 2 : 1, ans = sc.p > .93;
   if (day !== lastDay) { lastDay = day; dayEl.textContent = day; }
@@ -169,6 +224,7 @@ document.addEventListener("click", function (e) {
 
 /* ---------- chapter rail (desktop): where you are in the story ---------- */
 var CH = [["top", "Start"], ["map", "Region"], ["gaps", "Gaps"], ["lines", "Three lines"], ["model", "3D line"], ["winter", "Winter"], ["card", "The card"], ["clock", "The rule"], ["next", "Next step"], ["sources", "Sources"]];
+if (TT) CH.forEach(function (c, i) { c[1] = TT.rail[i]; });
 var rail = $("#rail"), chEls = CH.map(function (c) { return document.getElementById(c[0]); });
 rail.innerHTML = CH.map(function (c) { return "<li><a href=\"#" + c[0] + "\" tabindex=\"-1\"><i></i><span>" + c[1] + "</span></a></li>"; }).join("");
 var railLis = $$("li", rail), curCh = -1;
@@ -181,4 +237,31 @@ PF.on("frame", function () {
 });
 
 PF.start();
+})();
+
+/* QR code for the site address, made in the page when the reader gets near (library loads only then) */
+(function () {
+  var URL_ = "https://resdima.github.io/power-for-afghanistan/", box = document.getElementById("qr"), made = false;
+  if (!box) return;
+  function make() {
+    if (made) return; made = true;
+    var s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js";
+    s.onload = function () {
+      var q = qrcode(0, "M"); q.addData(URL_); q.make();
+      var n = q.getModuleCount(), m = 4, cell = 1, size = n + m * 2, path = "";
+      for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) path += "M" + (c + m) + " " + (r + m) + "h1v1h-1z";
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + size + " " + size + '" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#ffffff"/><path d="' + path + '" fill="#05070c"/></svg>';
+      box.innerHTML = svg;
+      function save(blob, name) { var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+      document.getElementById("qrsvg").onclick = function () { save(new Blob([svg], { type: "image/svg+xml" }), "power-for-afghanistan-qr.svg"); };
+      document.getElementById("qrpng").onclick = function () {
+        var px = 1200, k = px / size, cv = document.createElement("canvas"); cv.width = cv.height = px; var g = cv.getContext("2d");
+        g.fillStyle = "#fff"; g.fillRect(0, 0, px, px); g.fillStyle = "#05070c";
+        for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) g.fillRect(Math.floor((c + m) * k), Math.floor((r + m) * k), Math.ceil(k), Math.ceil(k));
+        cv.toBlob(function (b) { save(b, "power-for-afghanistan-qr.png"); });
+      };
+    };
+    document.head.appendChild(s);
+  }
+  new IntersectionObserver(function (e) { if (e[0].isIntersecting) make(); }, { rootMargin: "100% 0px" }).observe(box);
 })();

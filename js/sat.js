@@ -9,6 +9,8 @@ var ROUTES = {
   tj: { a: [69.07, 38.04], b: [68.86, 36.73], na: "Sangtuda", nb: "Kunduz", river: { at: [68.95, 37.22], name: "Panj" } },
   tm: { a: [61.83, 37.6], b: [62.2, 34.35], na: "Mary", nb: "Herat", river: null }
 };
+var TS = window.PF_T ? window.PF_T.sat : null;
+if (TS) Object.keys(ROUTES).forEach(function (k) { ROUTES[k].na = TS[k][0]; ROUTES[k].nb = TS[k][1]; if (ROUTES[k].river) ROUTES[k].river.name = TS[k][2]; });
 var frames = [].slice.call(document.querySelectorAll(".frame.sat")), map = null, box = null, loading = false, cur = null, ready = false, markers = [];
 
 function lerp(a, b, t) { return a + (b - a) * t; }
@@ -105,4 +107,36 @@ PF.on("frame", function () {
   var first = PF.byName.uz; if (first && first.dist < 3) loadLib(function () { if (!map) { build(); setRoute("uz", true); } });
 });
 PF.on("resize", function () { if (map) map.resize(); });
+})();
+
+/* Warm-up (desktop only): while one line is on screen, quietly fetch the satellite and terrain tiles the next
+   line's camera will need, so the browser cache already has them when the reader arrives. */
+(function () {
+  var PF = window.PF; if (!PF || PF.phone) return;
+  var S2 = "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2022_3857/default/g/{z}/{y}/{x}.jpg",
+      DEM = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";
+  var R = { uz: [[67.28, 37.22], [68.71, 35.94]], tj: [[69.07, 38.04], [68.86, 36.73]], tm: [[61.83, 37.6], [62.2, 34.35]] };
+  var done = {}, queue = [], active = 0;
+  function tx(lon, z) { return Math.floor((lon + 180) / 360 * Math.pow(2, z)); }
+  function ty(lat, z) { var r = lat * Math.PI / 180; return Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * Math.pow(2, z)); }
+  function add(tpl, z, x, y) { var u = tpl.replace("{z}", z).replace("{x}", x).replace("{y}", y); if (!done[u]) { done[u] = 1; queue.push(u); } }
+  function plan(key) {
+    if (done["route:" + key]) return; done["route:" + key] = 1;
+    var a = R[key][0], b = R[key][1];
+    for (var i = 0; i <= 8; i++) {
+      var t = i / 8, lon = a[0] + (b[0] - a[0]) * t, lat = a[1] + (b[1] - a[1]) * t;
+      [8, 9].forEach(function (z) { var X = tx(lon, z), Y = ty(lat, z); for (var dx = -1; dx <= 1; dx++) for (var dy = -1; dy <= 1; dy++) add(S2, z, X + dx, Y + dy); });
+      [8, 9, 10].forEach(function (z) { add(DEM, z, tx(lon, z), ty(lat, z)); });
+    }
+    pump();
+  }
+  function pump() {
+    while (active < 4 && queue.length) {
+      var u = queue.shift(); active++;
+      fetch(u, { mode: "cors", credentials: "omit", priority: "low" }).catch(function () {}).then(function () { active--; (window.requestIdleCallback || setTimeout)(pump); });
+    }
+  }
+  var NEXT = { uz: "tj", tj: "tm" };
+  ["uz", "tj"].forEach(function (k) { PF.on(k, function (sc) { if (sc.p > .05) plan(NEXT[k]); }); });
+  PF.on("frame", function () { var f = PF.byName.uz; if (f && f.dist < 3) plan("uz"); });
 })();

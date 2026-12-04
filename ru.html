@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#030405">
+<title>Электричество для Афганистана — по следу тока</title>
+<meta name="description" content="Как электричество из Центральной Азии попадает в Афганистан, где не хватает фактов, и простая карточка из пяти вопросов, чтобы ток не прерывался.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="en" href="https://resdima.github.io/power-for-afghanistan/">
+<link rel="alternate" hreflang="ru" href="https://resdima.github.io/power-for-afghanistan/ru.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Электричество для Афганистана — по следу тока">
+<meta property="og:description" content="Афганистан импортирует около 80% электроэнергии. Как она идёт из Центральной Азии, где не хватает фактов, и карточка из пяти вопросов.">
+<meta property="og:url" content="https://resdima.github.io/power-for-afghanistan/ru.html">
+<meta property="og:image" content="https://resdima.github.io/power-for-afghanistan/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://tiles.maps.eox.at" crossorigin>
+<link rel="preconnect" href="https://s3.amazonaws.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" as="image" type="image/avif" href="seq/hero/m/001.avif" media="(max-width:767px)">
+<link rel="preload" as="image" type="image/avif" href="seq/hero/s/001.avif" media="(min-width:768px)">
+<link rel="stylesheet" href="css/site.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<a class="skip" href="#card">Перейти к карточке</a>
+<canvas id="wire" aria-hidden="true"></canvas>
+<div id="bar" aria-hidden="true"></div>
+<nav class="nav" aria-label="Разделы">
+ <a class="brand" href="#top"><i aria-hidden="true"></i><span>Электричество <br class="pb">для Афганистана</span></a>
+ <div class="links"><a href="#map">Регион</a><a href="#lines">Три линии</a><a href="#model">3D-линия</a><a href="#winter">Зима</a><a href="#card">Карточка</a><a href="#next">Что дальше</a><a href="#sources">Источники</a></div>
+ <a class="lang" href="./" hreflang="en" lang="en" aria-label="English version">EN</a>
+</nav>
+<ol class="rail" id="rail" aria-hidden="true"></ol>
+
+<button id="auto" class="auto" type="button" aria-pressed="false" aria-label="Автоматически прокрутить историю"><i aria-hidden="true"></i><span>Автопрокрутка</span></button>
+
+<main>
+
+<!-- 1 · HERO -->
+<section class="scene hero" id="top" style="--h:290vh" data-scene="hero">
+ <div class="stage">
+  <div class="frame"><canvas class="seq" data-seq="hero" data-from="0" data-to="95" aria-hidden="true"></canvas><span class="ai">Видео создано ИИ</span></div>
+  <div class="copy">
+   <p class="kick rv">Исследование · BirliNk C5+, Университет Нархоз</p>
+   <h1 class="disp" id="hh">Страна в ожидании&nbsp;света</h1>
+   <p class="lead rv"><span class="lg">Афганистан импортирует около 80% электроэнергии, бóльшую часть — через реку, от соседей из Центральной Азии. Вот как идёт этот свет, где он прерывается, и простой инструмент, чтобы он не гас.</span><span class="sh">Афганистан импортирует около 80% электроэнергии, в основном из Центральной Азии.</span> <sup class="s">[25]</sup></p>
+   <p class="by rv">Диёр · Алим Мохаммад Афзал · Зарина</p>
+   <p class="cue"><i class="node" aria-hidden="true"></i>Прокрутите, чтобы провести ток</p>
+  </div>
+ </div>
+</section>
+
+<!-- 2 · NIGHT MAP -->
+<section class="scene map" id="map" style="--h:560vh" data-scene="map" data-steps="4">
+ <div class="stage">
+  <div class="frame"><canvas id="mapc" aria-hidden="true"></canvas><span class="ai">Иллюстрация: свет показывает историю, а не измеренную яркость</span></div>
+  <div class="copy">
+   <i class="node" aria-hidden="true"></i>
+   <div class="steps">
+    <article class="step"><p class="kick">Ночь над Центральной Азией</p><h2 class="disp">Соседи светятся. Афганистан остаётся в&nbsp;темноте.</h2><p class="num">8 из 10</p><p>афганцев не имеют надёжного электричества днём и ночью.<span class="lg"> Национальный дефицит мощности — около 5 ГВт.</span> <sup class="s">ПРООН, нояб. 2026 [10]</sup></p></article>
+    <article class="step"><p class="kick">Свет от соседей</p><h2 class="disp">Три линии несут его через&nbsp;границу</h2><p class="num" data-count>80%</p><p><span class="lg">электроэнергии Афганистана — импорт, по линиям из Узбекистана, Таджикистана и Туркменистана.</span><span class="sh">электроэнергии Афганистана — импорт.</span> <sup class="s">ПРООН, июнь 2026 [25]</sup></p></article>
+    <article class="step"><p class="kick">Один регион, одна сеть</p><h2 class="disp">Регион держит свет&nbsp;включённым</h2><p class="num" data-count>90%+</p><p>этого импорта приходит из Центральной Азии. <sup class="s">[25]</sup><span class="lg"> И риски у энергосистем общие: 14 августа 2026 года одна авария вызвала отключения в Казахстане, Кыргызстане, Таджикистане и Узбекистане. <sup class="s">[28, 29, 57]</sup></span></p></article>
+    <article class="step"><p class="kick">Слабое место</p><h2 class="disp">Зимой свет&nbsp;тускнеет</h2><p class="num">Апр–Сен</p><p><span class="lg">На эти месяцы приходится более 90% экспорта электроэнергии Таджикистана. Когда реки замерзают, через границу идёт меньше света.</span><span class="sh">Более 90% экспорта Таджикистана — в эти месяцы.</span> <sup class="s">[8]</sup></p></article>
+   </div>
+   <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  </div>
+ </div>
+</section>
+
+<!-- 3 · GAPS -->
+<section class="scene gaps" id="gaps" style="--h:250vh" data-scene="gaps">
+ <div class="stage">
+  <h2 class="disp gtext" aria-label="В каждой линии есть пробелы"><span class="g1">В каждой линии</span><span class="g2">есть <em>пробелы</em></span></h2>
+  <img class="gtower" src="img/tower-lit.webp" alt="" aria-hidden="true" width="1152" height="2048" decoding="async">
+  <span class="ai">Иллюстрация создана ИИ</span>
+  <i class="node gapA" data-gap aria-hidden="true"></i><i class="node gapB" aria-hidden="true"></i>
+  <p class="glead rv"><span class="lg">Факты о каждой линии разбросаны по новостям, сайтам и банковским документам, и некоторые противоречат друг другу. На простые вопросы нет единого ответа: когда заработает новая линия, сколько энергии будет зимой, надёжна ли оплата?</span><span class="sh">Факты о каждой линии разбросаны, и некоторые противоречат друг другу.</span></p>
+ </div>
+</section>
+
+<!-- 4 · THREE LINES: real satellite terrain, the route drawn as you scroll, and each line's main problem -->
+<div id="lines">
+<section class="scene line" style="--h:300vh" data-scene="uz">
+ <div class="stage">
+  <div class="frame sat" data-route="uz"><p class="sr">Спутниковый пролёт от района Сурхана в Узбекистане через Амударью до Пули-Хумри в Афганистане, с примерным маршрутом.</p><span class="ai">Спутник: Sentinel-2 cloudless, EOX · маршрут примерный</span></div>
+  <span class="chip">01 · Узбекистан · строится</span>
+  <div class="copy">
+   <i class="node" aria-hidden="true"></i>
+   <p class="kick rv">Узбекистан → Афганистан</p>
+   <h3 class="disp rv">Сурхан → Пули-Хумри</h3>
+   <p class="say rv"><span class="lg">Новая линия 500 кВ, всё ещё строится. Срок завершения сдвинулся, и ни один публичный документ не отслеживает это изменение.</span><span class="sh">Новая линия 500 кВ; срок сдвинулся.</span> <sup class="s">[43, 44]</sup></p>
+   <div class="prob pt rv" data-prob="uz" role="img" aria-label="Объявленное завершение — I квартал 2027, позже сообщалось об августе 2027">
+    <span class="pt-old"><b>I кв. 2027</b><small>объявлено в авг. 2025 <sup class="s">[43]</sup></small></span>
+    <span class="pt-arrow" aria-hidden="true"><i></i></span>
+    <span class="pt-new"><b>Авг. 2027</b><small>сообщено в июне 2026 <sup class="s">[44]</sup></small></span>
+   </div>
+   <div class="facts rv"><div><b>500 кВ</b><span>новая линия, около 245 км <sup class="s">[24]</sup></span></div><div><b>6 млрд кВт·ч</b><span>в год максимум, договор 2019 года <sup class="s">[46]</sup></span></div><div class="f3"><b>91%</b><span>гранта АБР законтрактовано, ничего не выплачено (авг. 2026) <sup class="s">[45]</sup></span></div></div>
+  </div>
+ </div>
+</section>
+<section class="scene line" style="--h:300vh" data-scene="tj">
+ <div class="stage">
+  <div class="frame sat" data-route="tj"><p class="sr">Спутниковый пролёт от Сангтуды в Таджикистане через реку Пяндж до Кундуза в Афганистане, с примерным маршрутом.</p><span class="ai">Спутник: Sentinel-2 cloudless, EOX · маршрут примерный</span></div>
+  <span class="chip">02 · Таджикистан · гидроэнергия</span>
+  <div class="copy">
+   <i class="node" aria-hidden="true"></i>
+   <p class="kick rv">Таджикистан → Афганистан</p>
+   <h3 class="disp rv">Сангтуда → Кундуз</h3>
+   <p class="say rv"><span class="lg">Продавец летом. Полные реки — есть что продать; зимой энергия нужна самому Таджикистану, а помесячных данных не публикуют.</span><span class="sh">Продаёт летом; зимой энергия нужна самому.</span></p>
+   <div class="prob rv" data-prob="tj">
+    <div class="months" role="img" aria-label="Более 90% экспорта электроэнергии Таджикистана приходится на апрель–сентябрь"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="mlab" aria-hidden="true"><span>Я</span><span>Ф</span><span>М</span><span>А</span><span>М</span><span>И</span><span>И</span><span>А</span><span>С</span><span>О</span><span>Н</span><span>Д</span></div>
+    <p class="key">Апрель–сентябрь: более 90% экспорта <sup class="s">[8]</sup></p>
+   </div>
+   <div class="facts rv"><div><b>1 760,3 ГВт·ч</b><span>продано Афганистану в 2025 году, по данным министерства <sup class="s">[8]</sup></span></div><div><b>81%</b><span>экспортной выручки, которую министерство расписывает по странам, — от Афганистана <sup class="s">[8]</sup></span></div><div class="f3"><b>2 688 млн кВт·ч</b><span>куплено у Узбекистана в 2025 году <sup class="s">[8]</sup></span></div></div>
+  </div>
+ </div>
+</section>
+<section class="scene line" style="--h:300vh" data-scene="tm">
+ <div class="stage">
+  <div class="frame sat" data-route="tm"><p class="sr">Спутниковый пролёт от Мары в Туркменистане на юг до Герата в Афганистане, с примерным маршрутом.</p><span class="ai">Спутник: Sentinel-2 cloudless, EOX · маршрут примерный</span></div>
+  <span class="chip">03 · Туркменистан · мало данных</span>
+  <div class="copy">
+   <i class="node" aria-hidden="true"></i>
+   <p class="kick rv">Туркменистан → Афганистан · TAP</p>
+   <h3 class="disp rv">Мары → Герат</h3>
+   <p class="say rv"><span class="lg">Туркменистан почти не публикует цифр. Его большая новая линия TAP-500 пока в основном план, срок завершения не объявлен.</span><span class="sh">Публичных цифр почти нет; TAP-500 пока план.</span> <sup class="s">[49, 51]</sup></p>
+   <div class="prob nodata rv" data-prob="tm" role="img" aria-label="Официальные объёмы экспорта не публикуются">
+    <div class="nd-grid" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <p class="key">Официальные объёмы экспорта: <b>не опубликованы</b> <sup class="s">исслед. §8.2</sup></p>
+   </div>
+   <div class="facts rv"><div><b>Янв. 2025</b><span>соглашение о дорожной карте TAP-500 <sup class="s">[50]</sup></span></div><div><b>Сент. 2026</b><span>переговоры о линии 500 кВ и подстанции в Герате <sup class="s">[49, 51]</sup></span></div></div>
+  </div>
+ </div>
+</section>
+</div>
+
+<!-- 5 · 3D MODEL -->
+<section class="scene model" id="model" style="--h:2170vh" data-scene="model" data-steps="18">
+ <div class="stage">
+  <div class="frame"><canvas id="m3d" aria-hidden="true"></canvas><div id="mlabels" aria-hidden="true"></div><div class="mfade" id="mfade" aria-hidden="true"></div><div class="mchap" id="mchap" aria-hidden="true"></div><span class="ai">3D-иллюстрация, не в масштабе</span></div>
+  <div class="mhead">
+   <p class="kick">Внутри каждой линии</p>
+   <h2 class="disp">Три линии, пять&nbsp;вопросов</h2>
+   <div class="tabs" role="group" aria-label="Перейти к линии"><button type="button" aria-pressed="true" data-c="0">Узбекистан</button><button type="button" aria-pressed="false" data-c="1">Таджикистан</button><button type="button" aria-pressed="false" data-c="2">Туркменистан</button></div>
+  </div>
+  <div class="copy">
+   <i class="node" aria-hidden="true"></i>
+   <div class="steps" id="msteps"></div>
+   <div class="dots" aria-hidden="true"><i>·</i><i>A</i><i>B</i><i>C</i><i>D</i><i>E</i></div>
+  </div>
+ </div>
+</section>
+
+<!-- 6 · WINTER -->
+<section class="scene winter" id="winter" style="--h:300vh" data-scene="winter">
+ <div class="stage">
+  <div class="frame"><img class="wimg" src="img/winter.webp" alt="Заснеженная горная долина в сумерках с линиями электропередачи и деревней, где горит мало окон" width="1536" height="864" loading="lazy"><canvas id="snow" aria-hidden="true"></canvas><span class="ai">Иллюстрация создана ИИ</span></div>
+  <div class="copy">
+   <i class="node" aria-hidden="true"></i>
+   <p class="kick rv">Слепое пятно</p>
+   <h2 class="disp rv">Когда реки&nbsp;замерзают</h2>
+   <p class="lead rv"><span class="lg">Таджикистан получает бóльшую часть энергии от воды. В 2025 году он также купил для себя 2 688 млн кВт·ч у Узбекистана. <sup class="s">[8]</sup> </span>Сколько остаётся Афганистану зимой?<span class="lg"> Помесячных данных не публикуют.</span></p>
+      <div class="two rv"><div><b>1 760,3 ГВт·ч</b><span>Министерство энергетики, экспорт в Афганистан, 2025 <sup class="s">[8]</sup></span></div><div><b>1 755,2 ГВт·ч</b><span>«Барки Точик», тот же год <sup class="s">[9]</sup></span></div></div>
+   <p class="note rv">Две цифры для одного факта. Наше правило: оставить обе, указать источник каждой, никогда не усреднять — и спросить.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 7 · CARD -->
+<section class="cardsec" id="card">
+ <div class="wrap">
+  <div class="intro">
+   <div><i class="node" aria-hidden="true"></i><p class="kick rv">Инструмент</p><h2 class="disp rv">Одна карточка, пять вопросов — для каждой&nbsp;линии</h2></div>
+   <p class="rv"><span class="lg">Вопросы идут вслед за электричеством: мощность, линия, договор, оплата, контроль. Энергия пересекает границу, только когда работают все пять. Каждый ответ окрашивается только по документам, а каждый пробел становится вопросом с датой.</span><span class="sh">Пять вопросов идут вслед за электричеством. Ответы — только по документам.</span></p>
+  </div>
+  <div class="legend rv"><span style="--c:var(--ok)"><i></i>Подтверждено: это доказывает документ</span><span style="--c:var(--part)"><i></i>Условно: не хватает одного</span><span style="--c:var(--nd)"><i></i>Недостаточно данных: это не «нет»</span><span style="--c:var(--no)"><i></i>Не готово: это показывает документ</span></div>
+  <p class="evhint rv">Нажмите на любую ячейку, чтобы увидеть основания.</p>
+  <div class="board" id="board" role="table" aria-label="Статус пяти вопросов для трёх линий"></div>
+  <p class="swipe">Листайте, чтобы увидеть все три линии →</p>
+  <div class="cards" id="cards"></div>
+  <div class="notes">
+   <div class="rv"><b>Серый — не красный</b><p>Если страна публикует мало, карточка не называет это провалом. Недостающие данные остаются серыми и превращаются в вежливый вопрос с датой.</p></div>
+   <div class="rv"><b>Сотрудничество без признания</b><p>Россия — единственное государство, официально признавшее правительство талибов, но все пять государств Центральной Азии работают с Кабулом на рабочем уровне. Карточке не нужно менять статус признания. <sup class="s">[52, 53, 54]</sup></p></div>
+  </div>
+ </div>
+</section>
+
+<div class="ev" id="ev" role="dialog" aria-modal="true" aria-labelledby="evq" hidden>
+ <div class="ev-box">
+  <button type="button" class="ev-close" aria-label="Закрыть">×</button>
+  <p class="ev-line"></p>
+  <h3 class="ev-q" id="evq"></h3>
+  <p class="ev-st"></p>
+  <p class="ev-h">Что показывают документы</p><p class="ev-what"></p>
+  <p class="ev-h">Чего ещё не хватает</p><p class="ev-need"></p>
+  <p class="ev-h">Источники</p><ol class="ev-src"></ol>
+ </div>
+</div>
+
+<!-- 8 · CLOCK -->
+<section class="scene clock" id="clock" style="--h:480vh" data-scene="clock">
+ <div class="stage">
+  <div class="cl">
+   <i class="node" aria-hidden="true"></i>
+   <p class="kick">Одно правило · иллюстрация</p>
+   <h2 class="disp">Нет ответа? Вопрос поднимается&nbsp;выше.</h2>
+   <p class="dayl">Рабочий день</p>
+   <div class="day" id="day">0</div>
+   <div class="qtok" id="qtok" aria-live="polite">«Каков текущий график строительства и почему завершение перенесли с I квартала 2027 на август 2027?» — отправлено в Министерство энергетики Узбекистана.</div>
+   <p class="cnote">Иллюстрация из исследования (§6.5). Реальные сроки напоминаний согласовали бы в пилоте (§9.1).</p>
+   <i class="node clnode2" aria-hidden="true"></i>
+  </div>
+  <ol class="ladder" id="ladder">
+   <li data-l="5"><b>L1</b><strong>Президенты</strong><em>1 страница в год</em><span>Встреча президентов Центральной Азии читает одну короткую страницу.</span></li>
+   <li data-l="4"><b>L2</b><strong>Министры и спецпредставители</strong><em>день 30</em><span>Министры энергетики и спецпредставители видят каждый вопрос без ответа.</span></li>
+   <li data-l="3"><b>L3</b><strong>Рабочая группа</strong><em>день 14</em><span>Например, узбекско-афганская группа, созданная в 2017 году.</span></li>
+   <li data-l="2"><b>↻</b><strong>Напоминание</strong><em>день 7</em><span>Вежливое напоминание в то же ведомство.</span></li>
+   <li data-l="1"><b>L4</b><strong>Ведомство с ответом</strong><em>день 0</em><span>Энергокомпании, например DABS, и министерства.</span></li>
+  </ol>
+ </div>
+</section>
+
+<!-- 9 · FINALE -->
+<section class="scene finale" id="next" style="--h:330vh" data-scene="finale">
+ <div class="stage">
+  <div class="frame"><canvas class="seq" data-seq="hero" data-from="48" data-to="95" aria-hidden="true"></canvas><i class="node socket" aria-hidden="true"></i><span class="ai">Видео создано ИИ</span></div>
+  <div class="copy">
+   <p class="kick rv">Что мы предлагаем</p>
+   <h2 class="disp rv">Начать с одной&nbsp;линии</h2>
+   <p class="flead rv"><span class="lg">Узбекистан — самый вероятный первый шаг: на Афганистан приходится около 78% стоимости его экспорта электроэнергии (2024).</span><span class="sh">Начать с Узбекистана: 78% стоимости его экспорта электроэнергии.</span> <sup class="s">[30]</sup></p>
+   <ol class="steps3">
+    <li class="rv"><b>Запросить техническую оценку</b><span>Отправить формат карточки органам по соглашению 2017 года для отзыва. Без новой организации.</span></li>
+    <li class="rv"><b>Одна страница дважды в год</b><span>Предложить контактной группе спецпредставителей добавить короткую записку по энергетике.</span></li>
+    <li class="rv"><b>Сначала проверить</b><span>Испытать карточку на зафиксированных наборах открытых источников и измерить полноту и время проверки.</span></li>
+    <li class="rv"><b>Узкий пилот — только с согласия</b><span>Непубличный, с контролем доступа, ясными правами на данные и правилом завершения.</span></li>
+    <li class="rv"><b>Потом — другие линии</b><span>Сезонный экспорт Таджикистана и маршруты Туркменистана, включая TAP, если пилот окажется полезным. <sup class="s">[49, 50, 51]</sup></span></li>
+   </ol>
+   <div class="cta rv"><a class="pri" href="research-paper.pdf" download>Полное исследование (PDF, англ.)</a><a href="card.html">Пустая карточка готовности</a></div>
+  </div>
+ </div>
+</section>
+
+<section class="srcsec" id="sources">
+ <div class="wrap">
+  <p class="kick">Что это и чем это не является</p>
+  <p class="limits">Исследование-проект и оценка осуществимости на основе источников, а не оценка реальной работы энергосистем или сроков дипломатических решений. Предложенный протокол не одобрен официальными лицами. Все выводы датированы по дате отсечения источников: 21 ноября 2026 года. <sup class="s">исслед. §2.2</sup></p>
+  <div class="qrbox" id="qrbox">
+   <div class="qr" id="qr" role="img" aria-label="QR-код, открывающий этот сайт"></div>
+   <div><p class="qrt">Откройте историю на телефоне</p><p class="qrs">Отсканируйте код или поставьте его на постер или слайд.</p>
+   <p class="qrb"><button type="button" id="qrpng">Скачать QR (PNG)</button><button type="button" id="qrsvg">SVG</button></p></div>
+  </div>
+  <details id="srcd"><summary>Источники <span id="srcn"></span></summary><ol class="reflist" id="reflist"></ol></details>
+ </div>
+</section>
+</main>
+
+<footer>
+ <p>Исследование: «Diplomatic Mechanisms for Developing Electricity Trade between Central Asia and Afghanistan» · Диёр, Алим Мохаммад Афзал, Зарина · BirliNk C5+, Университет Нархоз. <a href="research-paper.pdf" download>Скачать PDF (англ.)</a></p>
+ <p>Цифры в [скобках] ведут к источникам выше. Видео с лампочкой создано ИИ (Veo 3.1); фото опоры и зимы — иллюстрации, созданные ИИ (Figma AI). Спутниковые снимки: Sentinel-2 cloudless 2022, EOX IT Services GmbH (содержит изменённые данные Copernicus Sentinel 2022), CC BY-NC-SA 4.0. Рельеф: Mapzen Terrain Tiles на AWS. Границы: Natural Earth. Ночная карта, 3D-линия и маршруты — иллюстрации, а не измерения.</p>
+</footer>
+
+<script src="js/i18n.js"></script>
+<script src="js/refs.js"></script>
+<script src="js/core.js"></script>
+<script src="js/sections.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js" defer></script>
+<script src="js/map.js" defer></script>
+<script src="js/sat.js" defer></script>
+<script type="module" src="js/model.js"></script>
+</body>
+</html>

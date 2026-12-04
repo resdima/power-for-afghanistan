@@ -24,7 +24,9 @@ var LN = [
   { a: [67.28, 37.22], b: [68.71, 35.94], na: "Surkhan", nb: "Pul-e-Khumri", grp: "uz" },
   { a: [69.07, 38.04], b: [68.86, 36.73], na: "Sangtuda", nb: "Kunduz", grp: "tj" },
   { a: [61.83, 37.6], b: [62.2, 34.35], na: "Mary", nb: "Herat", grp: "tm" }];
+var TMAP = window.PF_T ? window.PF_T.map : null;
 var NAMES = [["UZBEKISTAN", 63.6, 41.6], ["TAJIKISTAN", 71.0, 38.9], ["TURKMENISTAN", 58.6, 39.4], ["AFGHANISTAN", 65.6, 33.6], ["KAZAKHSTAN", 66.5, 44.2], ["IRAN", 56.6, 33.4], ["PAKISTAN", 69.4, 30.6]];
+if (TMAP) NAMES.forEach(function (n, i) { n[0] = TMAP.names[i]; });
 
 // tiny seeded random so the lights never jump between visits
 var seed = 7; function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
@@ -192,7 +194,7 @@ function draw(p, dt) {
   var big = PF.phone ? 9.5 : 11.5;
   NAMES.forEach(function (n) {
     var pt = proj([n[1], n[2]]); if (pt[0] < 0 || pt[0] > W || pt[1] < 0 || pt[1] > H) return;
-    var af = n[0] === "AFGHANISTAN";
+    var af = NAMES.indexOf(n) === 3;
     label(n[0], pt[0], pt[1], af ? .85 * (1 - numVis) : .5, af ? big + 2 : big, af ? "#ffd2a8" : "#c4cee0", af ? 3.2 : 2.4);
   });
   ctx.textAlign = "left";
@@ -201,11 +203,11 @@ function draw(p, dt) {
     var o = smooth((k - .6) / .4) * (l.grp === "tj" ? 1 - .5 * winter : 1), fs = PF.phone ? 10.5 : 13;
     var left = l.grp === "uz";
     ctx.textAlign = left ? "right" : "left";
-    label(l.na, l.A[0] + (left ? -10 : 10) * D, l.A[1] + (left ? 4 : -6) * D, o, fs, "#ffe2c4", 0);
+    label(TMAP ? TMAP.ln[i][0] : l.na, l.A[0] + (left ? -10 : 10) * D, l.A[1] + (left ? 4 : -6) * D, o, fs, "#ffe2c4", 0);
     ctx.textAlign = "left";
-    label(l.nb, l.B[0] + 10 * D, l.B[1] + (l.grp === "tj" ? -4 : 14) * D, o, fs, "#ffe2c4", 0);
+    label(TMAP ? TMAP.ln[i][1] : l.nb, l.B[0] + 10 * D, l.B[1] + (l.grp === "tj" ? -4 : 14) * D, o, fs, "#ffe2c4", 0);
   });
-  var ap = proj([64.2, 38.25]); label("Amu Darya", ap[0], ap[1], .7 * (.55 + .45 * ca), PF.phone ? 9.5 : 11.5, "#8db8ee", 1.2);
+  var ap = proj([64.2, 38.25]); label(TMAP ? TMAP.amu : "Amu Darya", ap[0], ap[1], .7 * (.55 + .45 * ca), PF.phone ? 9.5 : 11.5, "#8db8ee", 1.2);
   ctx.globalAlpha = 1;
 }
 

@@ -7,6 +7,8 @@
 <title>Power for Afghanistan — follow the current</title>
 <meta name="description" content="How electricity crosses from Central Asia into Afghanistan, where the facts are missing, and a simple five-question card to keep it flowing.">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="en" href="https://resdima.github.io/power-for-afghanistan/">
+<link rel="alternate" hreflang="ru" href="https://resdima.github.io/power-for-afghanistan/ru.html">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Power for Afghanistan — follow the current">
 <meta property="og:description" content="Afghanistan imports about 80% of its electricity. How it crosses from Central Asia, where the facts are missing, and a five-question card to keep it flowing.">
@@ -17,9 +19,12 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://tiles.maps.eox.at" crossorigin>
+<link rel="preconnect" href="https://s3.amazonaws.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="seq/hero/m/001.webp" media="(max-width:767px)">
-<link rel="preload" as="image" href="seq/hero/s/001.webp" media="(min-width:768px)">
+<link rel="preload" as="image" type="image/avif" href="seq/hero/m/001.avif" media="(max-width:767px)">
+<link rel="preload" as="image" type="image/avif" href="seq/hero/s/001.avif" media="(min-width:768px)">
 <link rel="stylesheet" href="css/site.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -30,6 +35,7 @@
 <nav class="nav" aria-label="Sections">
  <a class="brand" href="#top"><i aria-hidden="true"></i>Power for Afghanistan</a>
  <div class="links"><a href="#map">Region</a><a href="#lines">Three lines</a><a href="#model">3D line</a><a href="#winter">Winter</a><a href="#card">The card</a><a href="#next">Next step</a><a href="#sources">Sources</a></div>
+ <a class="lang" href="ru.html" hreflang="ru" lang="ru" aria-label="Русская версия">RU</a>
 </nav>
 <ol class="rail" id="rail" aria-hidden="true"></ol>
 
@@ -176,6 +182,7 @@
    <p class="rv"><span class="lg">The questions follow the electricity: power, line, contract, payment, follow-up. Power crosses a border only when all five work at once. Each answer is coloured from documents only, and every gap becomes a dated question.</span><span class="sh">Five questions follow the electricity. Answers come from documents only.</span></p>
   </div>
   <div class="legend rv"><span style="--c:var(--ok)"><i></i>Confirmed: a document proves it</span><span style="--c:var(--part)"><i></i>Conditional: one thing is missing</span><span style="--c:var(--nd)"><i></i>Insufficient data: not a “no”</span><span style="--c:var(--no)"><i></i>Not ready: a document shows it</span></div>
+  <p class="evhint rv">Click any cell to see the evidence behind it.</p>
   <div class="board" id="board" role="table" aria-label="Status of five questions for three lines"></div>
   <p class="swipe">Swipe to see all three lines →</p>
   <div class="cards" id="cards"></div>
@@ -185,6 +192,18 @@
   </div>
  </div>
 </section>
+
+<div class="ev" id="ev" role="dialog" aria-modal="true" aria-labelledby="evq" hidden>
+ <div class="ev-box">
+  <button type="button" class="ev-close" aria-label="Close">×</button>
+  <p class="ev-line"></p>
+  <h3 class="ev-q" id="evq"></h3>
+  <p class="ev-st"></p>
+  <p class="ev-h">What the documents show</p><p class="ev-what"></p>
+  <p class="ev-h">What is still needed</p><p class="ev-need"></p>
+  <p class="ev-h">Sources</p><ol class="ev-src"></ol>
+ </div>
+</div>
 
 <!-- 8 · CLOCK -->
 <section class="scene clock" id="clock" style="--h:480vh" data-scene="clock">
@@ -233,6 +252,11 @@
  <div class="wrap">
   <p class="kick">What this is, and what it is not</p>
   <p class="limits">A source-based design and feasibility study, not an evaluation of real system operations or diplomatic decision times. No officials have approved the proposed protocol. All conclusions are dated to the evidence review cutoff: 21 November 2026. <sup class="s">paper §2.2</sup></p>
+  <div class="qrbox" id="qrbox">
+   <div class="qr" id="qr" role="img" aria-label="QR code that opens this site"></div>
+   <div><p class="qrt">Open this story on a phone</p><p class="qrs">Scan the code, or put it on a poster or a slide.</p>
+   <p class="qrb"><button type="button" id="qrpng">Download QR (PNG)</button><button type="button" id="qrsvg">SVG</button></p></div>
+  </div>
   <details id="srcd"><summary>Sources <span id="srcn"></span></summary><ol class="reflist" id="reflist"></ol></details>
  </div>
 </section>
@@ -243,6 +267,7 @@
  <p>Numbers in [brackets] link to the sources above. The bulb film is AI-generated (Veo 3.1); the tower and winter photographs are AI-generated illustrations (Figma AI). Satellite imagery: Sentinel-2 cloudless 2022 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2022), CC BY-NC-SA 4.0. Terrain: Mapzen Terrain Tiles on AWS. Borders: Natural Earth. The night map, the 3D line and the routes are illustrations, not measured data.</p>
 </footer>
 
+<script src="js/i18n.js"></script>
 <script src="js/refs.js"></script>
 <script src="js/core.js"></script>
 <script src="js/sections.js"></script>

@@ -1,7 +1,7 @@
 /* Core engine: one rAF loop, scroll scenes, frame sequences, reveals, and the live wire. */
 (function () {
 "use strict";
-var PF = window.PF = { hooks: {}, scenes: [], byName: {}, t: 0,
+var PF = window.PF = { T: window.PF_T || null, hooks: {}, scenes: [], byName: {}, t: 0,
   RM: matchMedia("(prefers-reduced-motion: reduce)").matches };
 var clamp = PF.clamp = function (x, a, b) { return Math.max(a, Math.min(b, x)); };
 var smooth = PF.smooth = function (x) { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
@@ -18,6 +18,7 @@ var cache = {}, loading = {}, active = 0, MAXC = 6, seqs = [];
 var Loader = PF.Loader = {
   get: function (url) { return cache[url]; },
   pump: function () {
+    if (!PF.ext) return;                       // wait until we know whether AVIF works
     while (active < MAXC) {
       var best = null;
       for (var k = 0; k < seqs.length; k++) {
@@ -54,6 +55,15 @@ PF.ambient = function (ctx, im, iw, ih) {
 
 /* ---------------- frame sequence on canvas ---------------- */
 function tier() { return PF.phone ? "m" : (PF.vw * PF.dpr > 2100 ? "d" : "s"); }
+PF.ext = null;
+(function () {
+  var t = PF.phone ? "m" : (Math.min(devicePixelRatio || 1, 2) * innerWidth > 2100 ? "d" : "s"), img = new Image(), done = false;
+  function set(e) { if (done) return; done = true; PF.ext = e; Loader.pump(); }
+  img.onload = function () { set(img.naturalWidth > 0 ? "avif" : "webp"); };
+  img.onerror = function () { set("webp"); };
+  setTimeout(function () { set("webp"); }, 2500);
+  img.src = "seq/hero/" + t + "/001.avif";
+})();
 function Seq(cv) {
   this.cv = cv; this.ctx = cv.getContext("2d", { alpha: false });
   this.name = cv.dataset.seq; this.from = +(cv.dataset.from || 0); this.to = +(cv.dataset.to || 95);
@@ -67,7 +77,7 @@ function Seq(cv) {
   cv.parentNode.insertBefore(am, cv); this.amb = am.getContext("2d");
   seqs.push(this);
 }
-Seq.prototype.url = function (i) { return "seq/" + this.name + "/" + this.tier + "/" + ("00" + (i + 1)).slice(-3) + ".webp"; };
+Seq.prototype.url = function (i) { return "seq/" + this.name + "/" + this.tier + "/" + ("00" + (i + 1)).slice(-3) + "." + PF.ext; };
 Seq.prototype.nearest = function (i) {
   for (var d = 0; d <= this.to - this.from; d++) {
     var a = i - d, b = i + d, im;
@@ -314,13 +324,15 @@ var autoBtn = document.getElementById("auto"), auto = { on: false, y: 0 };
 function maxY() { return document.documentElement.scrollHeight - innerHeight; }
 function setAuto(on) {
   auto.on = on; autoBtn.classList.toggle("on", on); autoBtn.setAttribute("aria-pressed", on ? "true" : "false");
-  autoBtn.querySelector("span").textContent = on ? "Pause" : (scrollY >= maxY() - 4 ? "Play again" : "Auto scroll");
+  var TA = window.PF_T ? window.PF_T.auto : { start: "Auto scroll", pause: "Pause", again: "Play again" };
+  autoBtn.querySelector("span").textContent = on ? TA.pause : (scrollY >= maxY() - 4 ? TA.again : (PF.phone && TA.startPh ? TA.startPh : TA.start));
   if (on) {
     if (scrollY >= maxY() - 4) { if (PF.lenis) PF.lenis.scrollTo(0, { immediate: true, force: true }); else scrollTo(0, 0); auto.y = 0; }
     else auto.y = PF.lenis ? PF.lenis.scroll : scrollY;
   }
 }
 autoBtn.addEventListener("click", function () { setAuto(!auto.on); });
+if (PF.phone && window.PF_T && window.PF_T.auto.startPh) autoBtn.querySelector("span").textContent = window.PF_T.auto.startPh;
 // any manual scroll or tap hands control back to the visitor
 ["wheel", "touchstart", "keydown", "pointerdown"].forEach(function (ev) {
   addEventListener(ev, function (e) { if (auto.on && !(e.target && e.target.closest && e.target.closest("#auto"))) setAuto(false); }, { passive: true });
