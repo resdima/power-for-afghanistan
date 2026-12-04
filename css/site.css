@@ -255,12 +255,12 @@ footer p{max-width:1320px;margin:0 auto 6px}
  .hero .frame,.map .frame,.model .frame,.line .frame,.winter .frame,.finale .frame{inset:0;border:0;border-radius:0;background:#05070c}
  /* films and photos: full width at the top in 4:5, edges melt into the ambient glow */
  .amb{display:block;position:absolute;inset:0;width:100%;height:100%;z-index:0;opacity:.9}
- .hero .frame canvas.seq,.finale .frame canvas.seq,.line .frame video,.winter .wimg{top:var(--navh);bottom:auto;left:0;width:100%;height:var(--mh);z-index:1;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 74%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 74%,transparent 100%)}
+ .hero .frame canvas.seq,.finale .frame canvas.seq,.winter .wimg{top:var(--navh);bottom:auto;left:0;width:100%;height:var(--mh);z-index:1;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 74%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 74%,transparent 100%)}
  .winter .wimg{object-fit:cover;transform:none!important}
  #snow{display:none}
- .hero .frame::after,.finale .frame::after,.line .frame::after,.winter .frame::after{background:linear-gradient(0deg,rgba(3,4,5,.94) 0,rgba(3,4,5,.8) 20%,rgba(3,4,5,.45) 46%,rgba(3,4,5,.55) 100%)}
+ .hero .frame::after,.finale .frame::after,.winter .frame::after{background:linear-gradient(0deg,rgba(3,4,5,.94) 0,rgba(3,4,5,.8) 20%,rgba(3,4,5,.45) 46%,rgba(3,4,5,.55) 100%)}
  /* map and 3D are drawn for the phone, so they use the whole screen; only the bottom third darkens for the text */
- .map .frame::after,.model .frame::after{background:linear-gradient(0deg,rgba(3,4,5,.96) 0,rgba(3,4,5,.82) 17%,rgba(3,4,5,0) 34%),linear-gradient(180deg,rgba(3,4,5,.6) 0,rgba(3,4,5,0) 12%)}
+ .map .frame::after,.model .frame::after,.line .frame::after{background:linear-gradient(0deg,rgba(3,4,5,.96) 0,rgba(3,4,5,.82) 17%,rgba(3,4,5,0) 34%),linear-gradient(180deg,rgba(3,4,5,.6) 0,rgba(3,4,5,0) 12%)}
  .hero .copy,.map .copy,.model .copy,.line .copy,.winter .copy,.finale .copy{left:var(--g);right:var(--g);width:auto;top:auto;bottom:var(--sb);justify-content:flex-end;padding:0 0 0 20px}
  .hero .kick,.winter .kick,.finale .kick,.winter .key,.lamps{display:none}
  .map .copy>.node,.model .copy>.node,.line .copy>.node,.winter .copy>.node{left:0;top:3px}
@@ -352,4 +352,82 @@ footer p{max-width:1320px;margin:0 auto 6px}
 .frame canvas.amb{display:none}
 @media (max-width:767px){ .frame canvas.amb{display:block} }@media (prefers-reduced-motion:reduce){
  .rv,.step{transition:none}
+}
+
+/* ---------- satellite line scenes ---------- */
+.frame .satmap{position:absolute!important;inset:0;z-index:0;width:100%;height:100%}   /* MapLibre's own CSS would make it relative */
+.satmap .maplibregl-canvas{outline:none}
+.frame.sat{background:radial-gradient(70% 70% at 60% 45%,#0c1424,#05070c)}
+.frame.sat::after{z-index:1;pointer-events:none}
+.frame.sat .ai{z-index:3}
+.satlbl{font:600 12px "Inter Tight",sans-serif;color:#fff;background:rgba(5,7,12,.72);border:1px solid rgba(255,138,61,.55);padding:3px 9px;border-radius:999px;white-space:nowrap;transform:translateY(-6px);pointer-events:none}
+.satlbl.riv{border-color:rgba(91,150,230,.6);color:#bcd6ff;font-weight:500;letter-spacing:.06em;transform:none}
+/* problem graphics inside the line text */
+.prob{margin:22px 0 4px;max-width:520px;--k:0}
+.pt{display:flex;align-items:center;gap:14px}
+.pt b{display:block;font:700 clamp(20px,1.9vw,28px)/1 Unbounded,sans-serif;letter-spacing:-.03em}
+.pt small{display:block;font-size:12.5px;color:var(--mut);margin-top:6px}
+.pt-old{position:relative;opacity:calc(1 - var(--k)*.55)}
+.pt-old b{background:linear-gradient(var(--no),var(--no)) left 55%/calc(var(--k)*100%) 2px no-repeat}
+.pt-arrow{flex:1;max-width:110px;height:2px;background:rgba(234,244,255,.15);position:relative;overflow:visible}
+.pt-arrow i{position:absolute;left:0;top:0;height:2px;width:calc(var(--k)*100%);background:var(--plasma);box-shadow:0 0 10px var(--plasma)}
+.pt-arrow i::after{content:"";position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left:7px solid var(--plasma);opacity:var(--k)}
+.pt-new{opacity:calc(.15 + var(--k)*.85);transform:translateX(calc((1 - var(--k))*-14px))}
+.pt-new b{color:var(--plasma)}
+.prob .months{margin:0 0 6px}
+.nd-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin-bottom:6px}
+.nd-grid i{height:40px;border-radius:6px;border:1px dashed rgba(138,148,168,.35);background:rgba(138,148,168,.05);position:relative;transition:background .5s,border-color .5s}
+.nd-grid i::after{content:"?";position:absolute;inset:0;display:grid;place-items:center;font:600 14px "Inter Tight",sans-serif;color:var(--nd);opacity:0;transition:opacity .5s}
+.nd-grid i.on{border-color:rgba(138,148,168,.6);background:rgba(138,148,168,.12)}
+.nd-grid i.on::after{opacity:.9}
+.prob .key{margin-top:8px}
+/* clock note, finale lead */
+.cnote{font-size:12.5px;color:var(--mut);margin-top:10px;max-width:46ch}
+.flead{color:#d4dce9;margin-top:18px;max-width:46ch}
+.steps3{gap:12px;margin:28px 0}
+.steps3 li{padding-top:10px}
+.steps3 b{font-size:16px}
+.steps3 li>span{font-size:14.5px}
+/* sources and limits */
+.srcsec{position:relative;z-index:5;padding:clamp(70px,8vw,110px) var(--g);background:var(--ink);border-top:1px solid var(--line)}
+.limits{max-width:70ch;color:#cfd8e6;margin:0 0 26px}
+.srcsec details{border:1px solid var(--line);border-radius:var(--r);background:var(--ink2)}
+.srcsec summary{cursor:pointer;padding:16px 20px;font:700 16px Unbounded,sans-serif;letter-spacing:-.02em;list-style:none}
+.srcsec summary::-webkit-details-marker{display:none}
+.srcsec summary::after{content:"+";float:right;color:var(--plasma)}
+.srcsec details[open] summary::after{content:"−"}
+.reflist{margin:0;padding:6px 20px 18px 20px;list-style:none;columns:2 420px;column-gap:40px;font-size:13.5px;color:var(--mut)}
+.reflist li{break-inside:avoid;padding:7px 0;border-top:1px solid var(--line);line-height:1.45;scroll-margin-top:30vh;transition:background .6s}
+.reflist li.hit{background:rgba(255,138,61,.12)}
+.reflist .rn{color:var(--plasma);font-weight:600}
+.reflist a{color:var(--ice)}
+sup.s a.rl{color:inherit;text-decoration:underline;text-decoration-color:rgba(255,138,61,.6);text-underline-offset:2px}
+sup.s a.rl:hover{color:var(--plasma)}
+footer a{color:var(--ice)}
+/* accessibility: skip link, visible focus, screen-reader text */
+.skip{position:fixed;left:16px;top:-60px;z-index:40;background:var(--plasma);color:#1b0d03;padding:10px 16px;border-radius:999px;font-weight:600;text-decoration:none;transition:top .2s}
+.skip:focus{top:12px}
+:focus-visible{outline:2px solid var(--plasma);outline-offset:3px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* chapter rail */
+.rail{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:29;list-style:none;margin:0;padding:0;display:none;flex-direction:column;gap:12px}
+.rail a{display:flex;align-items:center;justify-content:flex-end;gap:10px;text-decoration:none;color:var(--mut);font-size:12px}
+.rail i{width:7px;height:7px;border-radius:50%;background:rgba(234,244,255,.25);transition:background .3s,transform .3s}
+.rail span{opacity:0;transform:translateX(6px);transition:opacity .3s,transform .3s;background:rgba(5,7,12,.8);padding:2px 8px;border-radius:999px}
+.rail li.past i{background:rgba(255,138,61,.55)}
+.rail li.on i{background:var(--plasma);transform:scale(1.5);box-shadow:0 0 10px var(--plasma)}
+.rail li.on span,.rail:hover span{opacity:1;transform:none}
+@media (min-width:1100px){ .rail{display:flex} }
+@media (max-width:767px){
+ .prob{margin:10px 0 2px}
+ .pt{gap:10px}.pt b{font-size:17px}.pt small{font-size:11px;margin-top:3px}.pt-arrow{max-width:50px}
+ .nd-grid i{height:22px;border-radius:4px}.nd-grid i::after{font-size:11px}
+ .satlbl{font-size:10.5px;padding:2px 7px}
+ .frame.sat .ai{top:calc(var(--navh) + 38px);right:auto;left:var(--g);font-size:9.5px}
+ .flead{font-size:14px;margin-top:8px}
+ .steps3{margin:10px 0 12px;gap:6px}.steps3 b{font-size:14px}
+ .srcsec{padding:64px var(--g)}
+ .limits{font-size:14px}
+ .reflist{columns:1;font-size:12.5px;padding:4px 14px 14px}
+ .srcsec summary{padding:14px 16px;font-size:14.5px}
 }

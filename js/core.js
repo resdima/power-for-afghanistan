@@ -44,7 +44,7 @@ var Loader = PF.Loader = {
   idle: false
 };
 // after the first screen is ready, keep filling every sequence in the background
-addEventListener("load", function () { setTimeout(function () { Loader.idle = true; Loader.pump(); }, 1500); });
+addEventListener("load", function () { if (PF.phone) return; setTimeout(function () { Loader.idle = true; Loader.pump(); }, 1500); });   // phones load only what is near, to save mobile data
 
 /* ambient glow (phone): draw the frame into an 18x32 canvas; CSS stretches it into a soft full-screen colour field */
 PF.ambient = function (ctx, im, iw, ih) {

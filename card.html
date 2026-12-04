@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corridor Readiness Card — blank template</title>
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Inter+Tight:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0b0f17;--mut:#5b6474;--line:#d5dae3;--acc:#e0701f}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f5f7;color:var(--ink);font:400 15px/1.5 "Inter Tight",system-ui,sans-serif}
+.page{max-width:900px;margin:32px auto;background:#fff;padding:40px 44px;border-radius:14px;box-shadow:0 2px 20px rgba(0,0,0,.06)}
+h1{font:700 26px/1.1 Unbounded,sans-serif;letter-spacing:-.03em;margin:0 0 6px}
+.sub{color:var(--mut);margin:0 0 26px}
+table{width:100%;border-collapse:collapse}
+th,td{border:1px solid var(--line);padding:12px 14px;text-align:left;vertical-align:top}
+th{background:#f7f8fa;font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+td:first-child{font-weight:600;width:24%}
+td:last-child{width:28%;color:#9aa2af}
+.note{margin:18px 0 0;padding:12px 14px;border-left:3px solid var(--acc);background:#fff7f0;font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin:20px 0 0;font-size:13.5px;color:var(--mut)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.bar{display:flex;gap:10px;justify-content:space-between;align-items:center;max-width:900px;margin:20px auto 0;padding:0 8px}
+.bar a,.bar button{font:600 14px "Inter Tight",sans-serif;color:var(--ink);text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 16px;cursor:pointer}
+.bar button{background:var(--acc);border-color:var(--acc);color:#fff}
+.src{font-size:12.5px;color:var(--mut);margin-top:22px}
+@media (max-width:640px){.page{margin:12px;padding:22px 18px}th,td{padding:9px 10px;font-size:13.5px}td:first-child{width:auto}}
+@media print{body{background:#fff}.bar{display:none}.page{box-shadow:none;margin:0;max-width:none}}
+</style>
+</head>
+<body>
+<div class="bar"><a href="./">← Back to the story</a><button type="button" onclick="window.print()">Print or save as PDF</button></div>
+<main class="page">
+ <h1>Corridor Readiness Card</h1>
+ <p class="sub">Blank research template · one card per power line</p>
+ <table>
+  <thead><tr><th>Field</th><th>Required evidence</th><th>Entry</th></tr></thead>
+  <tbody>
+   <tr><td>Corridor / review date</td><td>Named line, countries, substations, reviewer and evidence cutoff</td><td>________________</td></tr>
+   <tr><td>A. Seasonal supply</td><td>Monthly dependable generation, domestic load, reserve, commitments</td><td>Status: __________</td></tr>
+   <tr><td>B. Grid / corridor</td><td>Commissioning, actual transfer capability, node constraints</td><td>Status: __________</td></tr>
+   <tr><td>C. Contract / legal</td><td>Agreement, parties, permissions, confidentiality</td><td>Status: __________</td></tr>
+   <tr><td>D. Payments</td><td>Due diligence, settlement and fallback arrangements</td><td>Status: __________</td></tr>
+   <tr><td>E. Implementation</td><td>Dated document trail, verified current status and authorised owners</td><td>Status: __________</td></tr>
+   <tr><td>Overall documentary result</td><td>Evidence sufficient to consider / conditional / cannot establish</td><td>________________</td></tr>
+  </tbody>
+ </table>
+ <div class="legend"><span style="--c:#3ccf7a"><i></i>Confirmed</span><span style="--c:#f2c94c"><i></i>Conditional</span><span style="--c:#8a94a8"><i></i>Insufficient data</span><span style="--c:#ff5a4e"><i></i>Not ready</span></div>
+ <p class="note"><b>Evidence boundary.</b> Blank cells are not evidence of non-compliance. Record “Insufficient data” until competent evidence is available.</p>
+ <p class="src">Source: Appendix A of the research paper “Diplomatic Mechanisms for Developing Electricity Trade between Central Asia and Afghanistan” · Diyor, Alim Mohammad Afzal, Zarina · BirliNk C5+, Narxoz University. <a href="research-paper.pdf" download>Download the paper (PDF)</a></p>
+</main>
+</body>
+</html>

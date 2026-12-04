@@ -158,8 +158,12 @@ function draw(p, dt) {
   ctx.clearRect(0, 0, W, H); ctx.drawImage(layers.base, 0, 0);
   ctx.globalAlpha = .55 + .45 * ca; ctx.drawImage(layers.riv, 0, 0);
   ctx.globalCompositeOperation = "lighter";
-  ctx.globalAlpha = .1 + .9 * ca; ctx.drawImage(layers.ca, 0, 0);
-  ctx.globalAlpha = (.1 + .9 * ca) * (1 - .7 * winter); ctx.drawImage(layers.tj, 0, 0);
+  // step 3: the 14 August 2026 disturbance — the supplying systems flicker and dip together, then recover [28, 29, 57]
+  var dl = s - 2, out = (dl > .35 && dl < .75) ? smooth((dl - .35) / .08) * (1 - smooth((dl - .62) / .13)) : 0;
+  if (out > 0 && !PF.RM && Math.random() < .25) out *= .6 + Math.random() * .5;
+  var sys = 1 - .78 * out;
+  ctx.globalAlpha = (.1 + .9 * ca) * sys; ctx.drawImage(layers.ca, 0, 0);
+  ctx.globalAlpha = (.1 + .9 * ca) * (1 - .7 * winter) * sys; ctx.drawImage(layers.tj, 0, 0);
   ctx.globalAlpha = .55; ctx.drawImage(layers.ot, 0, 0);
   ctx.globalAlpha = .18 + .55 * lines * (1 - .35 * winter); ctx.drawImage(layers.af, 0, 0);
   // lines

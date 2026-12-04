@@ -18,13 +18,6 @@ var LINES = PF.LINES = [
     n: ["No public export volumes", "No finish date; TAP not built yet", "Roadmap and talks; no contract seen", "Payment terms are not public", "No list of problems"] }];
 PF.DATA = { C: C, N: N, QS: QS, Q: Q, QN: QN };
 
-/* ---------- lamps under each line ---------- */
-$$(".lamps").forEach(function (l) {
-  l.innerHTML = l.dataset.st.split(",").map(function (s, i) {
-    return '<div class="lamp" style="--c:' + C[s] + '"><i></i>' + QS[i] + '<em>' + N[s] + '</em></div>';
-  }).join("");
-});
-
 /* ---------- card: board (desktop) and swipe cards (phone/tablet) ---------- */
 $("#board").innerHTML = '<div class="h" role="columnheader">Five questions<span>A to E, from power to follow-up</span></div>' +
   LINES.map(function (L) { return '<div class="h" role="columnheader">' + L.t + '<span>' + L.r + '</span></div>'; }).join("") +
@@ -90,7 +83,7 @@ PF.on("gaps", function (sc) {
 var wimg = $(".wimg"), wam = document.createElement("canvas"); wam.className = "amb"; wam.width = 18; wam.height = 32; wimg.parentNode.insertBefore(wam, wimg);
 function wAmb() { if (wimg.naturalWidth) PF.ambient(wam.getContext("2d"), wimg, wimg.naturalWidth, wimg.naturalHeight); }
 if (wimg.complete) wAmb(); else wimg.addEventListener("load", wAmb);
-var months = $$("#months i"), snow = $("#snow"), sx = snow.getContext("2d"), flakes = [];
+var snow = $("#snow"), sx = snow.getContext("2d"), flakes = [];
 function sizeSnow() {
   var r = snow.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 1.5);
   snow.width = Math.max(1, Math.round(r.width * d)); snow.height = Math.max(1, Math.round(r.height * d)); snow._d = d;
@@ -100,8 +93,6 @@ function sizeSnow() {
 sizeSnow(); PF.on("resize", sizeSnow);
 PF.on("winter", function (sc, dt) {
   wimg.style.transform = "translate3d(0," + ((.5 - sc.p) * 5).toFixed(2) + "%,0)";
-  var lit = Math.round(clamp((sc.p - .06) / .7, 0, 1) * 6);
-  months.forEach(function (m, i) { var on = i >= 3 && i <= 8 && i - 3 < lit; if (on !== m._on) { m._on = on; m.classList.toggle("on", on); } });
   if (!flakes.length || PF.RM) return;
   var W = snow.width, H = snow.height, d = snow._d;
   sx.clearRect(0, 0, W, H); sx.fillStyle = "rgba(235,242,255,.8)";
@@ -115,13 +106,13 @@ PF.on("winter", function (sc, dt) {
 
 /* ---------- clock: working days count up, the question climbs ---------- */
 var dayEl = $("#day"), qtok = $("#qtok"), ladder = $$("#ladder li"), lastLv = -1, lastDay = -1;
-var MSG = ["", "“When will the Surkhan line be ready?” sent to the Ministry of Energy of Uzbekistan.", "No reply in 7 working days: a polite reminder goes to the same office.", "No reply in 14 days: the working group takes the question.", "No reply in 30 days: it is on the energy ministers’ table."];
-var ANS = "<b>Answered after the ministers stepped in:</b> “still being built; August 2027 restated as a projection.” The card updates: the line stays red, now with an official source.";
+var MSG = ["", "“Current construction schedule, and why did completion move from Q1 2027 to August 2027?” sent to the Ministry of Energy of Uzbekistan.", "No reply in 7 working days: a reminder goes to the same office.", "No reply after 14 days: the working group discusses the entry.", "Open after 30 days: it goes on the energy ministers’ agenda (L2)."];
+var ANS = "<b>For example:</b> if the ministry sends a confirmed schedule within 14 days, the entry closes. Check B stays Not ready (the line is still being built) but now has a confirmed date. Entries still open after 30 days, such as winter export volumes and the ADB grant, go to the ministers before the next season.";
 PF.on("clock", function (sc) {
-  var c = clamp((sc.p - .03) / .92, 0, 1), day = Math.round(c * 34), lv = day >= 30 ? 4 : day >= 14 ? 3 : day >= 7 ? 2 : 1, ans = c > .97;
+  var c = clamp((sc.p - .03) / .88, 0, 1), day = Math.round(c * 30), lv = day >= 30 ? 4 : day >= 14 ? 3 : day >= 7 ? 2 : 1, ans = sc.p > .93;
   if (day !== lastDay) { lastDay = day; dayEl.textContent = day; }
   var key = ans ? 9 : lv; if (key === lastLv) return; lastLv = key;
-  ladder.forEach(function (li) { var l = +li.dataset.l; li.classList.toggle("here", !ans && l === lv); li.classList.toggle("done", ans && l === 4); });
+  ladder.forEach(function (li) { var l = +li.dataset.l; li.classList.toggle("here", ans ? l === 4 : l === lv); });
   qtok.innerHTML = ans ? ANS : MSG[lv];
 });
 
@@ -143,29 +134,48 @@ PF.on("hero", function (sc) {
   sc.seqP = clamp(sc.p / .85, 0, 1);
 });
 
-/* ---------- the three line films play by themselves while on screen ---------- */
-$$("video.lv").forEach(function (v) {
-  function tierV() { return PF.phone ? "m" : (PF.vw * PF.dpr > 2100 ? "d" : "s"); }
-  function setSrc() {
-    var t = tierV(); if (v._t === t) return; v._t = t;
-    v.poster = "seq/" + v.dataset.v + "/" + t + "/001.webp";
-    var playing = !v.paused; v.src = "video/" + v.dataset.v + "-" + t + ".mp4"; if (playing) v.play().catch(function () {});
-  }
-  setSrc(); PF.on("resize", setSrc);
-  // phone: soft ambient colour from the film behind it, refreshed ~8 times a second while playing
-  var am = document.createElement("canvas"); am.className = "amb"; am.width = 18; am.height = 32; am.setAttribute("aria-hidden", "true");
-  v.parentNode.insertBefore(am, v); var actx = am.getContext("2d"), lastA = 0;
-  PF.on("frame", function () {
-    if (!PF.phone || v.readyState < 2) return; var now = performance.now();
-    if (now - lastA < 120 || (v.paused && v._amb)) return; lastA = now; v._amb = 1;
-    PF.ambient(actx, v, v.videoWidth, v.videoHeight);
+/* ---------- each line's main problem, moving with the scroll ---------- */
+function setK(el, k) { if (el && Math.abs(k - (el._k || -1)) > .003) { el._k = k; el.style.setProperty("--k", k.toFixed(3)); } }
+var probUZ = $("[data-prob=uz]"), probTM = $("[data-prob=tm]"), tjMonths = $$("[data-prob=tj] .months i"), tmCells = $$("[data-prob=tm] .nd-grid i");
+PF.on("uz", function (sc) { setK(probUZ, smooth((sc.p - .12) / .6)); });              // the finish date slides from Q1 to August 2027
+PF.on("tj", function (sc) {                                                            // export months light up one by one
+  var lit = Math.round(clamp((sc.p - .1) / .65, 0, 1) * 6);
+  tjMonths.forEach(function (m, i) { var on = i >= 3 && i <= 8 && i - 3 < lit; if (on !== m._on) { m._on = on; m.classList.toggle("on", on); } });
+});
+PF.on("tm", function (sc) {                                                            // the cells stay empty: a question mark per month
+  var k = clamp((sc.p - .1) / .65, 0, 1) * 12; setK(probTM, smooth((sc.p - .1) / .65));
+  tmCells.forEach(function (c, i) { var on = i < k; if (on !== c._on) { c._on = on; c.classList.toggle("on", on); } });
+});
+
+/* ---------- sources: every [number] links to the paper's reference list ---------- */
+var REFS = window.PF_REFS || {}, list = $("#reflist"), keys = Object.keys(REFS).sort(function (a, b) { return parseFloat(a) - parseFloat(b); });
+list.innerHTML = keys.map(function (k) {
+  var r = REFS[k], t = r.text.replace(/[<>&]/g, function (c) { return { "<": "&lt;", ">": "&gt;", "&": "&amp;" }[c]; });
+  return "<li id=\"ref-" + k + "\" value=\"" + parseInt(k, 10) + "\"><span class=\"rn\">[" + k + "]</span> " + t + (r.url ? " <a href=\"" + r.url + "\" target=\"_blank\" rel=\"noopener\">link</a>" : "") + "</li>";
+}).join("");
+$("#srcn").textContent = "(" + keys.length + ")";
+$$("sup.s").forEach(function (sup) {
+  sup.innerHTML = sup.innerHTML.replace(/\[([\d.,\s]+)\]/g, function (m, inner) {
+    return "[" + inner.split(",").map(function (x) { var k = x.trim(); return REFS[k] ? "<a href=\"#ref-" + k + "\" class=\"rl\">" + k + "</a>" : k; }).join(", ") + "]";
   });
-  if (PF.RM) return;                                   // reduced motion: keep the still poster
-  new IntersectionObserver(function (e) {
-    if (e[0].isIntersecting) { v.preload = "auto"; v.play().catch(function () {}); } else v.pause();
-  }, { threshold: 0.15 }).observe(v);
-  // start downloading the next film a screen early
-  new IntersectionObserver(function (e) { if (e[0].isIntersecting && v.preload !== "auto") { v.preload = "auto"; v.load(); } }, { rootMargin: "120% 0px" }).observe(v);
+});
+document.addEventListener("click", function (e) {
+  var a = e.target.closest && e.target.closest("a.rl"); if (!a) return;
+  var li = document.querySelector(a.getAttribute("href")); $("#srcd").open = true;
+  e.preventDefault(); e.stopPropagation();
+  $$(".reflist li.hit").forEach(function (x) { x.classList.remove("hit"); }); li.classList.add("hit");
+  if (PF.lenis) PF.lenis.scrollTo(li.getBoundingClientRect().top + scrollY - PF.vh * .3, { duration: 1.4 }); else li.scrollIntoView({ block: "center" });
+}, true);
+
+/* ---------- chapter rail (desktop): where you are in the story ---------- */
+var CH = [["top", "Start"], ["map", "Region"], ["gaps", "Gaps"], ["lines", "Three lines"], ["model", "3D line"], ["winter", "Winter"], ["card", "The card"], ["clock", "The rule"], ["next", "Next step"], ["sources", "Sources"]];
+var rail = $("#rail"), chEls = CH.map(function (c) { return document.getElementById(c[0]); });
+rail.innerHTML = CH.map(function (c) { return "<li><a href=\"#" + c[0] + "\" tabindex=\"-1\"><i></i><span>" + c[1] + "</span></a></li>"; }).join("");
+var railLis = $$("li", rail), curCh = -1;
+PF.on("frame", function () {
+  var y = PF.vh * .4, k = 0;
+  for (var i = 0; i < chEls.length; i++) if (chEls[i] && chEls[i].getBoundingClientRect().top <= y) k = i;
+  if (k !== curCh) { curCh = k; railLis.forEach(function (li, j) { li.classList.toggle("on", j === k); li.classList.toggle("past", j < k); }); }
 });
 
 PF.start();

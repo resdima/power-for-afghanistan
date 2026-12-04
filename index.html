@@ -6,6 +6,15 @@
 <meta name="theme-color" content="#030405">
 <title>Power for Afghanistan — follow the current</title>
 <meta name="description" content="How electricity crosses from Central Asia into Afghanistan, where the facts are missing, and a simple five-question card to keep it flowing.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Power for Afghanistan — follow the current">
+<meta property="og:description" content="Afghanistan imports about 80% of its electricity. How it crosses from Central Asia, where the facts are missing, and a five-question card to keep it flowing.">
+<meta property="og:url" content="https://resdima.github.io/power-for-afghanistan/">
+<meta property="og:image" content="https://resdima.github.io/power-for-afghanistan/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
@@ -15,12 +24,14 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
+<a class="skip" href="#card">Skip to the card</a>
 <canvas id="wire" aria-hidden="true"></canvas>
 <div id="bar" aria-hidden="true"></div>
 <nav class="nav" aria-label="Sections">
  <a class="brand" href="#top"><i aria-hidden="true"></i>Power for Afghanistan</a>
- <div class="links"><a href="#map">Region</a><a href="#lines">Three lines</a><a href="#model">3D line</a><a href="#winter">Winter</a><a href="#card">The card</a><a href="#next">Next step</a></div>
+ <div class="links"><a href="#map">Region</a><a href="#lines">Three lines</a><a href="#model">3D line</a><a href="#winter">Winter</a><a href="#card">The card</a><a href="#next">Next step</a><a href="#sources">Sources</a></div>
 </nav>
+<ol class="rail" id="rail" aria-hidden="true"></ol>
 
 <button id="auto" class="auto" type="button" aria-pressed="false" aria-label="Scroll through the story automatically"><i aria-hidden="true"></i><span>Auto scroll</span></button>
 
@@ -47,9 +58,9 @@
   <div class="copy">
    <i class="node" aria-hidden="true"></i>
    <div class="steps">
-    <article class="step"><p class="kick">Night over Central Asia</p><h2 class="disp">Neighbours glow. Afghanistan stays&nbsp;dark.</h2><p class="num">8 in 10</p><p>Afghans lack reliable electricity day and night. <sup class="s">UNDP, Nov 2026 [10]</sup></p></article>
+    <article class="step"><p class="kick">Night over Central Asia</p><h2 class="disp">Neighbours glow. Afghanistan stays&nbsp;dark.</h2><p class="num">8 in 10</p><p>Afghans lack reliable electricity day and night.<span class="lg"> The national supply gap is about 5 GW.</span> <sup class="s">UNDP, Nov 2026 [10]</sup></p></article>
     <article class="step"><p class="kick">Light from next door</p><h2 class="disp">Three lines carry it across the&nbsp;border</h2><p class="num" data-count>80%</p><p><span class="lg">of Afghanistan's electricity is imported, through lines from Uzbekistan, Tajikistan and Turkmenistan.</span><span class="sh">of Afghanistan's electricity is imported.</span> <sup class="s">UNDP, Jun 2026 [25]</sup></p></article>
-    <article class="step"><p class="kick">One region, one grid</p><h2 class="disp">The region keeps the lights&nbsp;on</h2><p class="num" data-count>90%+</p><p>of those imports come from Central Asia.<span class="lg"> For sellers it matters too: 78% of Uzbekistan's electricity export money came from Afghanistan in 2024.</span> <sup class="s">[25] [30]</sup></p></article>
+    <article class="step"><p class="kick">One region, one grid</p><h2 class="disp">The region keeps the lights&nbsp;on</h2><p class="num" data-count>90%+</p><p>of those imports come from Central Asia. <sup class="s">[25]</sup><span class="lg"> The supplying systems share risks too: on 14 August 2026 one disturbance caused outages in Kazakhstan, Kyrgyzstan, Tajikistan and Uzbekistan. <sup class="s">[28, 29, 57]</sup></span></p></article>
     <article class="step"><p class="kick">The weak point</p><h2 class="disp">Winter dims the&nbsp;lights</h2><p class="num">Apr–Sep</p><p><span class="lg">Over 90% of Tajik power exports happen in these months. When the rivers freeze, less light crosses the border.</span><span class="sh">Over 90% of Tajik exports happen in these months.</span> <sup class="s">[8]</sup></p></article>
    </div>
    <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -68,47 +79,58 @@
  </div>
 </section>
 
-<!-- 4 · THREE LINES -->
+<!-- 4 · THREE LINES: real satellite terrain, the route drawn as you scroll, and each line's main problem -->
 <div id="lines">
-<section class="scene line" style="--h:240vh" data-scene="uz">
+<section class="scene line" style="--h:300vh" data-scene="uz">
  <div class="stage">
-  <div class="frame"><video class="lv" data-v="uz" muted loop playsinline preload="none" aria-hidden="true"></video><span class="ai">AI-generated film</span></div>
+  <div class="frame sat" data-route="uz"><p class="sr">Satellite view flying from the Surkhan area in Uzbekistan across the Amu Darya to Pul-e-Khumri in Afghanistan, with the approximate route drawn.</p><span class="ai">Satellite: Sentinel-2 cloudless by EOX · route approximate</span></div>
   <span class="chip">01 · Uzbekistan · being built</span>
   <div class="copy">
    <i class="node" aria-hidden="true"></i>
    <p class="kick rv">Uzbekistan → Afghanistan</p>
    <h3 class="disp rv">Surkhan → Pul-e-Khumri</h3>
-   <p class="say rv"><span class="lg">A new 500 kV line, still being built. Its finish date moved from Q1 2027 to August 2027, and only separate news reports show the change.</span><span class="sh">New 500 kV line; finish slipped to August 2027.</span></p>
-   <div class="facts rv"><div><b>500 kV</b><span>new line, about 245 km <sup class="s">[24]</sup></span></div><div><b>6 bn kWh</b><span>a year at most, 2019 contract <sup class="s">[46]</sup></span></div><div class="f3"><b>Aug 2027</b><span>published projection, not confirmed <sup class="s">[43, 44]</sup></span></div></div>
-   <div class="lamps rv" data-st="nd,no,part,part,nd"></div>
+   <p class="say rv"><span class="lg">A new 500 kV line, still being built. Its finish date moved, and no single public record tracks the change.</span><span class="sh">New 500 kV line; the finish date moved.</span> <sup class="s">[43, 44]</sup></p>
+   <div class="prob pt rv" data-prob="uz" role="img" aria-label="Announced completion Q1 2027, later reported as August 2027">
+    <span class="pt-old"><b>Q1 2027</b><small>announced Aug 2025 <sup class="s">[43]</sup></small></span>
+    <span class="pt-arrow" aria-hidden="true"><i></i></span>
+    <span class="pt-new"><b>Aug 2027</b><small>reported Jun 2026 <sup class="s">[44]</sup></small></span>
+   </div>
+   <div class="facts rv"><div><b>500 kV</b><span>new line, about 245 km <sup class="s">[24]</sup></span></div><div><b>6 bn kWh</b><span>a year at most, 2019 contract <sup class="s">[46]</sup></span></div><div class="f3"><b>91%</b><span>of the ADB grant contracted, nothing paid out (Aug 2026) <sup class="s">[45]</sup></span></div></div>
   </div>
  </div>
 </section>
-<section class="scene line" style="--h:240vh" data-scene="tj">
+<section class="scene line" style="--h:300vh" data-scene="tj">
  <div class="stage">
-  <div class="frame"><video class="lv" data-v="tj" muted loop playsinline preload="none" aria-hidden="true"></video><span class="ai">AI-generated film</span></div>
+  <div class="frame sat" data-route="tj"><p class="sr">Satellite view flying from Sangtuda in Tajikistan across the Panj river to Kunduz in Afghanistan, with the approximate route drawn.</p><span class="ai">Satellite: Sentinel-2 cloudless by EOX · route approximate</span></div>
   <span class="chip">02 · Tajikistan · hydropower</span>
   <div class="copy">
    <i class="node" aria-hidden="true"></i>
    <p class="kick rv">Tajikistan → Afghanistan</p>
    <h3 class="disp rv">Sangtuda → Kunduz</h3>
    <p class="say rv"><span class="lg">A summer seller. Full rivers mean power to sell; in winter Tajikistan needs power itself, and no monthly numbers are published.</span><span class="sh">Sells in summer; needs its power in winter.</span></p>
-   <div class="facts rv"><div><b>1,760.3 GWh</b><span>sold to Afghanistan in 2025, Ministry <sup class="s">[8]</sup></span></div><div><b>90%+</b><span>of exports in April–September <sup class="s">[8]</sup></span></div><div class="f3"><b>2,688 mln kWh</b><span>bought from Uzbekistan in 2025 <sup class="s">[8]</sup></span></div></div>
-   <div class="lamps rv" data-st="nd,part,part,nd,nd"></div>
+   <div class="prob rv" data-prob="tj">
+    <div class="months" role="img" aria-label="Over 90% of Tajik power exports happen April to September"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="mlab" aria-hidden="true"><span>J</span><span>F</span><span>M</span><span>A</span><span>M</span><span>J</span><span>J</span><span>A</span><span>S</span><span>O</span><span>N</span><span>D</span></div>
+    <p class="key">April–September: over 90% of exports <sup class="s">[8]</sup></p>
+   </div>
+   <div class="facts rv"><div><b>1,760.3 GWh</b><span>sold to Afghanistan in 2025, Ministry <sup class="s">[8]</sup></span></div><div><b>81%</b><span>of the export revenue the Ministry itemises came from Afghanistan <sup class="s">[8]</sup></span></div><div class="f3"><b>2,688 mln kWh</b><span>bought from Uzbekistan in 2025 <sup class="s">[8]</sup></span></div></div>
   </div>
  </div>
 </section>
-<section class="scene line" style="--h:240vh" data-scene="tm">
+<section class="scene line" style="--h:300vh" data-scene="tm">
  <div class="stage">
-  <div class="frame"><video class="lv" data-v="tm" muted loop playsinline preload="none" aria-hidden="true"></video><span class="ai">AI-generated film</span></div>
+  <div class="frame sat" data-route="tm"><p class="sr">Satellite view flying from Mary in Turkmenistan south to Herat in Afghanistan, with the approximate route drawn.</p><span class="ai">Satellite: Sentinel-2 cloudless by EOX · route approximate</span></div>
   <span class="chip">03 · Turkmenistan · little data</span>
   <div class="copy">
    <i class="node" aria-hidden="true"></i>
    <p class="kick rv">Turkmenistan → Afghanistan · TAP</p>
    <h3 class="disp rv">Mary → Herat</h3>
-   <p class="say rv"><span class="lg">Turkmenistan publishes almost no numbers. Its big new line, TAP-500, is still mostly a plan, with no finish date announced.</span><span class="sh">Almost no public numbers; TAP-500 still a plan.</span></p>
-   <div class="facts rv"><div><b>None</b><span>official export volumes published <sup class="s">paper §8.2</sup></span></div><div><b>Jan 2025</b><span>roadmap agreement for TAP-500 <sup class="s">[50]</sup></span></div><div class="f3"><b>Sep 2026</b><span>talks on a 500 kV line <sup class="s">[49, 51]</sup></span></div></div>
-   <div class="lamps rv" data-st="nd,no,part,nd,nd"></div>
+   <p class="say rv"><span class="lg">Turkmenistan publishes almost no numbers. Its big new line, TAP-500, is still mostly a plan, with no finish date announced.</span><span class="sh">Almost no public numbers; TAP-500 still a plan.</span> <sup class="s">[49, 51]</sup></p>
+   <div class="prob nodata rv" data-prob="tm" role="img" aria-label="No official export volumes are published">
+    <div class="nd-grid" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <p class="key">Official export volumes: <b>none published</b> <sup class="s">paper §8.2</sup></p>
+   </div>
+   <div class="facts rv"><div><b>Jan 2025</b><span>roadmap agreement for TAP-500 <sup class="s">[50]</sup></span></div><div><b>Sep 2026</b><span>talks on a 500 kV line and a Herat substation <sup class="s">[49, 51]</sup></span></div></div>
   </div>
  </div>
 </section>
@@ -140,10 +162,7 @@
    <p class="kick rv">The blind spot</p>
    <h2 class="disp rv">When the rivers&nbsp;freeze</h2>
    <p class="lead rv"><span class="lg">Tajikistan makes most of its power from water. In 2025 it also bought 2,688 mln kWh from Uzbekistan for itself. <sup class="s">[8]</sup> </span>How much is left for Afghanistan in winter?<span class="lg"> No monthly numbers are published.</span></p>
-   <div class="months rv" id="months" role="img" aria-label="Over 90% of Tajik power exports happen April to September"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-   <div class="mlab rv" aria-hidden="true"><span>J</span><span>F</span><span>M</span><span>A</span><span>M</span><span>J</span><span>J</span><span>A</span><span>S</span><span>O</span><span>N</span><span>D</span></div>
-   <p class="key rv">April–September: over 90% of Tajik exports <sup class="s">[8]</sup> · <span class="mut">October–March: under 10%</span></p>
-   <div class="two rv"><div><b>1,760.3 GWh</b><span>Ministry of Energy, exports to Afghanistan 2025 <sup class="s">[8]</sup></span></div><div><b>1,755.2 GWh</b><span>Barqi Tojik, same year <sup class="s">[9]</sup></span></div></div>
+      <div class="two rv"><div><b>1,760.3 GWh</b><span>Ministry of Energy, exports to Afghanistan 2025 <sup class="s">[8]</sup></span></div><div><b>1,755.2 GWh</b><span>Barqi Tojik, same year <sup class="s">[9]</sup></span></div></div>
    <p class="note rv">Two numbers for one fact. Our rule: keep both, name who said each, never average, and ask.</p>
   </div>
  </div>
@@ -162,7 +181,7 @@
   <div class="cards" id="cards"></div>
   <div class="notes">
    <div class="rv"><b>Grey is not red</b><p>When a country publishes little, the card does not call it a failure. Missing data stays grey and becomes a polite, dated question.</p></div>
-   <div class="rv"><b>One problem, one card</b><p>Afghanistan–Pakistan border hostilities in early 2026 go on the card of the South Asian route only. The Central Asian lines keep their own cards. <sup class="s">[56, 11]</sup></p></div>
+   <div class="rv"><b>Cooperation without recognition</b><p>Russia is the only state that has formally recognised the Taliban government, yet all five Central Asian states engage with Kabul at the working level. The card needs no change in recognition status. <sup class="s">[52, 53, 54]</sup></p></div>
   </div>
  </div>
 </section>
@@ -172,11 +191,12 @@
  <div class="stage">
   <div class="cl">
    <i class="node" aria-hidden="true"></i>
-   <p class="kick">The one rule</p>
+   <p class="kick">The one rule · an illustration</p>
    <h2 class="disp">No reply? The question moves&nbsp;up.</h2>
    <p class="dayl">Working day</p>
    <div class="day" id="day">0</div>
-   <div class="qtok" id="qtok" aria-live="polite">“When will the Surkhan line be ready?” sent to the Ministry of Energy of Uzbekistan.</div>
+   <div class="qtok" id="qtok" aria-live="polite">“Current construction schedule, and why did completion move from Q1 2027 to August 2027?” sent to the Ministry of Energy of Uzbekistan.</div>
+   <p class="cnote">Illustration from the paper (§6.5). The real reminder intervals would be agreed in a pilot (§9.1).</p>
    <i class="node clnode2" aria-hidden="true"></i>
   </div>
   <ol class="ladder" id="ladder">
@@ -194,30 +214,43 @@
  <div class="stage">
   <div class="frame"><canvas class="seq" data-seq="hero" data-from="48" data-to="95" aria-hidden="true"></canvas><i class="node socket" aria-hidden="true"></i><span class="ai">AI-generated film</span></div>
   <div class="copy">
-   <p class="kick rv">How to start</p>
+   <p class="kick rv">What we propose</p>
    <h2 class="disp rv">Start with one&nbsp;line</h2>
+   <p class="flead rv"><span class="lg">Uzbekistan is the most plausible first step: Afghanistan brings about 78% of its electricity export value (2024).</span><span class="sh">Start with Uzbekistan: 78% of its electricity export value.</span> <sup class="s">[30]</sup></p>
    <ol class="steps3">
-    <li class="rv"><b>The Uzbek line first</b><span><span class="lg">Uzbekistan cares most: 78% of its electricity export money. <sup class="s">[30]</sup> The 2017 working group fills the first card.</span><span class="sh">Uzbekistan earns the most from this trade. <sup class="s">[30]</sup></span></span></li>
-    <li class="rv"><b>Run the list and the clock</b><span><span class="lg">Every gap becomes a dated question. The real number of days is agreed in the pilot.</span><span class="sh">Every gap becomes a dated question.</span></span></li>
-    <li class="rv"><b>Check, then grow or stop</b><span><span class="lg">One page twice a year to ministers. If it helps, add the Tajik and Turkmen lines.</span><span class="sh">Report twice a year, then add more lines.</span></span></li>
+    <li class="rv"><b>Ask for a technical review</b><span>Send the card format to the authorities of the 2017 agreement for feedback. No new organisation.</span></li>
+    <li class="rv"><b>One page, twice a year</b><span>Invite the Special Representatives' contact group to add a short energy note.</span></li>
+    <li class="rv"><b>Test it first</b><span>Try the card on frozen public-source packs and measure completeness and review time.</span></li>
+    <li class="rv"><b>A narrow pilot, only with consent</b><span>Non-public, controlled access, clear data rights and a clear end rule.</span></li>
+    <li class="rv"><b>Then add more lines</b><span>Tajikistan's seasonal exports and Turkmenistan's routes, including TAP, once the pilot adds value. <sup class="s">[49, 50, 51]</sup></span></li>
    </ol>
-   <div class="cta rv"><a class="pri" href="https://claude.ai/artifact/23VitV7JAG94xsjgnePrYa">Open the full interactive project</a><a href="#top">Back to the top</a></div>
+   <div class="cta rv"><a class="pri" href="research-paper.pdf" download>Read the full paper (PDF)</a><a href="card.html">Blank readiness card</a></div>
   </div>
+ </div>
+</section>
+
+<section class="srcsec" id="sources">
+ <div class="wrap">
+  <p class="kick">What this is, and what it is not</p>
+  <p class="limits">A source-based design and feasibility study, not an evaluation of real system operations or diplomatic decision times. No officials have approved the proposed protocol. All conclusions are dated to the evidence review cutoff: 21 November 2026. <sup class="s">paper §2.2</sup></p>
+  <details id="srcd"><summary>Sources <span id="srcn"></span></summary><ol class="reflist" id="reflist"></ol></details>
  </div>
 </section>
 </main>
 
 <footer>
- <p>Research paper: “Diplomatic Mechanisms for Developing Electricity Trade between Central Asia and Afghanistan” · Diyor, Alim Mohammad Afzal, Zarina · BirliNk C5+, Narxoz University.</p>
- <p>Numbers in [brackets] are sources in the paper. Photographs are AI-generated illustrations (Figma AI); the films are AI-generated (Veo 3.1 in Weave, generated natively in 4K); the night map and the 3D line are illustrations, not measured data.</p>
+ <p>Research paper: “Diplomatic Mechanisms for Developing Electricity Trade between Central Asia and Afghanistan” · Diyor, Alim Mohammad Afzal, Zarina · BirliNk C5+, Narxoz University. <a href="research-paper.pdf" download>Download PDF</a></p>
+ <p>Numbers in [brackets] link to the sources above. The bulb film is AI-generated (Veo 3.1); the tower and winter photographs are AI-generated illustrations (Figma AI). Satellite imagery: Sentinel-2 cloudless 2022 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2022), CC BY-NC-SA 4.0. Terrain: Mapzen Terrain Tiles on AWS. Borders: Natural Earth. The night map, the 3D line and the routes are illustrations, not measured data.</p>
 </footer>
 
+<script src="js/refs.js"></script>
 <script src="js/core.js"></script>
 <script src="js/sections.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js" defer></script>
 <script src="js/map.js" defer></script>
+<script src="js/sat.js" defer></script>
 <script type="module" src="js/model.js"></script>
 </body>
 </html>
