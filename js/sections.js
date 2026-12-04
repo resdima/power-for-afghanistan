@@ -142,7 +142,7 @@ var snow = $("#snow"), sx = snow.getContext("2d"), flakes = [];
 function sizeSnow() {
   var r = snow.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 1.5);
   snow.width = Math.max(1, Math.round(r.width * d)); snow.height = Math.max(1, Math.round(r.height * d)); snow._d = d;
-  flakes = []; var n = PF.phone ? 0 : 150;
+  flakes = []; var n = PF.phone ? 55 : 150;
   for (var i = 0; i < n; i++) flakes.push({ x: Math.random(), y: Math.random(), z: .3 + Math.random() * .9, s: Math.random() * 6.28 });
 }
 sizeSnow(); PF.on("resize", sizeSnow);
